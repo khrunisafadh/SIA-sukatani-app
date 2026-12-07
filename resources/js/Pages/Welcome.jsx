@@ -116,11 +116,6 @@ export default function Welcome({ canLogin = true, kasData = null }) {
                 </span>
                 <span className="text-[11px] text-[#68748A]">Administrasi RT 01 / RW 08</span>
               </div>
-
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E7F6EF] border border-[#00655C]/15 text-[11px] font-medium text-[#00655C]">
-                <MapPin className="w-3.5 h-3.5 text-[#00655C]" />
-                <span>Sukatani • Tapos</span>
-              </div>
             </div>
 
             {/* Right: Nav Links & Login Action */}
@@ -186,9 +181,7 @@ export default function Welcome({ canLogin = true, kasData = null }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left Column: Heading & CTAs */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F6EF] border border-[#00655C]/15 text-[#00655C] text-[11px] font-semibold tracking-wider uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00655C]" />
-                  <span>SISTEM ADMINISTRASI RT 01 / RW 08</span>
+                <div className="flex items-center gap-2.5 text-[11px] font-semibold text-[#00655C] bg-[#E7F6EF] px-3 py-1 rounded-full w-max">
                 </div>
 
                 <div className="space-y-3">
@@ -959,11 +952,6 @@ export default function Welcome({ canLogin = true, kasData = null }) {
                   <span className="text-xs text-white/70">
                     Sistem Informasi Administrasi RT 01 / RW 08
                   </span>
-                </div>
-
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#A8E5DE]">
-                  <MapPin className="w-3.5 h-3.5 text-[#A8E5DE]" />
-                  <span>Sukatani • Tapos • Kota Depok</span>
                 </div>
 
                 <p className="text-xs text-white/80 max-w-sm leading-relaxed">

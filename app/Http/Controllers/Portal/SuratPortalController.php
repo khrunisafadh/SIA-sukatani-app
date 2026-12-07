@@ -192,20 +192,19 @@ class SuratPortalController extends Controller
             abort(HttpResponse::HTTP_NOT_FOUND, 'Berkas dokumen belum tersedia.');
         }
 
+        $binary = file_get_contents($path);
+        if ($binary === false) {
+            $binary = $this->pdfs->renderBinary($pengajuanSurat);
+        }
+
         $filename = $pengajuanSurat->downloadFilename();
         $disposition = ($download ? 'attachment' : 'inline').'; filename="'.$filename.'"';
-        $headers = [
+
+        return response($binary, HttpResponse::HTTP_OK, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => $disposition,
-        ];
-
-        return response()->stream(function () use ($path) {
-            $stream = fopen($path, 'rb');
-            if ($stream) {
-                fpassthru($stream);
-                fclose($stream);
-            }
-        }, HttpResponse::HTTP_OK, $headers);
+            'Content-Length' => (string) strlen($binary),
+        ]);
     }
 
     private function assertOwnership(Request $request, PengajuanSurat $pengajuanSurat): void

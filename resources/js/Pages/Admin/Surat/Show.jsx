@@ -379,7 +379,7 @@ export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmR
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#15803D]"
                             >
                                 <MessageSquare className="h-4 w-4" />
-                                <span>Kirim Konfirmasi via WhatsApp (Gratis)</span>
+                                <span>Kirim Konfirmasi via WhatsApp </span>
                                 <ExternalLink className="h-3.5 w-3.5" />
                             </a>
                         )}
@@ -402,9 +402,7 @@ export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmR
                                                         : 'bg-emerald-100 text-emerald-700'
                                                 }`}
                                             >
-                                                {wa.status === 'sent_dummy'
-                                                    ? 'Terkirim (Dummy)'
-                                                    : wa.status === 'sent'
+                                                { wa.status === 'sent'
                                                       ? 'Terkirim'
                                                       : 'Gagal'}
                                             </span>
