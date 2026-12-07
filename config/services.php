@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_NOTIFICATIONS_ENABLED', true),
+        'driver' => env('WHATSAPP_DRIVER', 'dummy'), // 'dummy' | 'fonnte'
+        'token' => env('WHATSAPP_API_TOKEN', ''),
+        'endpoint' => env('WHATSAPP_API_ENDPOINT', 'https://api.fonnte.com/send'),
+        'sender_name' => env('WHATSAPP_SENDER_NAME', 'SIA RT 01/08 Sukatani'),
+    ],
+
 ];
