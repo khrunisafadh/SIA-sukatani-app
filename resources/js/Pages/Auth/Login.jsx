@@ -6,7 +6,6 @@ import {
   Users, 
   Coins, 
   User, 
-  ShieldCheck,
   Lock, 
   Eye, 
   EyeOff, 
@@ -45,11 +44,6 @@ export default function Login({ status }) {
               <span className="text-xs text-[#A8E5DE] mt-0.5">
                 Sistem Informasi Administrasi RT 01 / RW 08
               </span>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#A8E5DE]">
-              <MapPin className="w-3.5 h-3.5 text-[#A8E5DE]" />
-              <span>Sukatani • Tapos • Kota Depok</span>
             </div>
           </div>
 
@@ -96,7 +90,7 @@ export default function Login({ status }) {
         </div>
 
         {/* ================= RIGHT PANEL: Form Login (55%) ================= */}
-        <div className="flex-1 flex flex-col justify-center items-center px-4 sm:px-10 lg:px-12 xl:px-16 py-8 sm:py-12">
+        <div className="flex-1 flex flex-col justify-center items-center px-6 sm:px-10 lg:px-12 xl:px-16 py-12">
           {/* Mobile Branding Indicator */}
           <div className="lg:hidden text-center space-y-1 mb-6">
             <span className="font-extrabold text-xl text-[#10264F] font-heading">
@@ -107,7 +101,7 @@ export default function Login({ status }) {
             </p>
           </div>
 
-          <div className="w-full max-w-[420px] bg-white p-5 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
+          <div className="w-full max-w-[420px] bg-white p-7 sm:p-9 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
             {/* Header Form */}
             <div className="space-y-1.5">
               <span className="text-[11px] font-bold tracking-widest uppercase text-[#006B61] font-heading">
@@ -127,58 +121,6 @@ export default function Login({ status }) {
                 {status}
               </div>
             )}
-
-            {/* Quick Demo Fill Buttons */}
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#68748A]">
-                <span>Pilih Peran Demo:</span>
-                <span className="text-[10px] text-[#006B61] bg-[#E7F6EF] px-2 py-0.5 rounded-md font-bold">1-Klik Isi</span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setData((prev) => ({ ...prev, login: 'bendahara.rt01', password: 'password123' }));
-                  }}
-                  className={`py-1.5 px-2 rounded-lg font-semibold border text-center transition-all flex items-center justify-center gap-1 ${
-                    data.login === 'bendahara.rt01'
-                      ? 'border-[#006B61] bg-[#006B61] text-white shadow-sm'
-                      : 'border-[#CBD5E1] bg-white text-[#10264F] hover:bg-slate-50'
-                  }`}
-                >
-                  <Coins className="w-3.5 h-3.5 shrink-0" />
-                  <span>Bendahara</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setData((prev) => ({ ...prev, login: 'ketua.rt01', password: 'password123' }));
-                  }}
-                  className={`py-1.5 px-2 rounded-lg font-semibold border text-center transition-all flex items-center justify-center gap-1 ${
-                    data.login === 'ketua.rt01'
-                      ? 'border-[#006B61] bg-[#006B61] text-white shadow-sm'
-                      : 'border-[#CBD5E1] bg-white text-[#10264F] hover:bg-slate-50'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>Ketua RT</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setData((prev) => ({ ...prev, login: 'rizky.pratama', password: 'password123' }));
-                  }}
-                  className={`py-1.5 px-2 rounded-lg font-semibold border text-center transition-all flex items-center justify-center gap-1 ${
-                    data.login === 'rizky.pratama'
-                      ? 'border-[#006B61] bg-[#006B61] text-white shadow-sm'
-                      : 'border-[#CBD5E1] bg-white text-[#10264F] hover:bg-slate-50'
-                  }`}
-                >
-                  <User className="w-3.5 h-3.5 shrink-0" />
-                  <span>Warga</span>
-                </button>
-              </div>
-            </div>
 
             {/* Form */}
             <form onSubmit={submit} className="space-y-4">
