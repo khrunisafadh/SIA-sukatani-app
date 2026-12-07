@@ -6,7 +6,6 @@ import {
     Users,
     ArrowLeftRight,
     FileText,
-    History,
     Headphones,
     ShieldCheck,
     LogOut,
@@ -30,7 +29,6 @@ export default function WargaLayout({
     const user = auth?.user;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [helpModalOpen, setHelpModalOpen] = useState(false);
-    const [auditModalOpen, setAuditModalOpen] = useState(false);
 
     const logout = (event) => {
         event.preventDefault();
@@ -156,19 +154,7 @@ export default function WargaLayout({
                                 )}
                             </Link>
 
-                            {/* 5. Audit Trail */}
-                            <button
-                                type="button"
-                                onClick={() => setAuditModalOpen(true)}
-                                className={menuClass(false)}
-                            >
-                                <span className="flex items-center gap-3">
-                                    <History className={iconClass} />
-                                    <span>Audit Trail</span>
-                                </span>
-                            </button>
-
-                            {/* 6. Bantuan Pengurus RT */}
+                            {/* 5. Bantuan Pengurus RT */}
                             <button
                                 type="button"
                                 onClick={() => setHelpModalOpen(true)}
@@ -386,54 +372,6 @@ export default function WargaLayout({
                             className="w-full py-2.5 rounded-xl bg-[#0E8F84] hover:bg-[#0B756C] text-white text-xs font-semibold transition-colors cursor-pointer"
                         >
                             Tutup
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {/* Modal Dialog Info Audit Trail */}
-            {auditModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-                        <div className="flex items-center justify-between border-b pb-3 border-[#EAEFF5]">
-                            <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-xl bg-[#E8F6F4] text-[#0E8F84] flex items-center justify-center font-bold">
-                                    <History className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold text-sm text-[#1A253C]">Audit Trail Layanan Warga</h3>
-                                    <p className="text-[11px] text-[#718096]">Pencatatan Aktivitas Digital Terverifikasi</p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => setAuditModalOpen(false)}
-                                className="text-gray-400 hover:text-gray-600 p-1"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
-
-                        <div className="space-y-3 text-xs text-[#4A5568]">
-                            <p className="leading-relaxed">
-                                Setiap pengajuan surat dan laporan mutasi domisili Anda dicatat secara otomatis dalam sistem audit digital RT 01/RW 08 untuk menjaga integritas data dan transparansi administrasi.
-                            </p>
-                            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                                <div className="flex items-center gap-2 text-[#0E8F84] font-semibold">
-                                    <ShieldCheck className="w-4 h-4" />
-                                    <span>Pencatatan Berkas Aman</span>
-                                </div>
-                                <p className="text-[11px] text-[#718096] leading-relaxed">
-                                    Riwayat status surat Anda dapat dipantau langsung di menu <strong>Pengajuan Surat</strong> atau riwayat mutasi di menu <strong>Pindah / Datang</strong>.
-                                </p>
-                            </div>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setAuditModalOpen(false)}
-                            className="w-full py-2.5 rounded-xl bg-[#1A253C] hover:bg-[#0F172A] text-white text-xs font-semibold transition-colors cursor-pointer"
-                        >
-                            Mengerti
                         </button>
                     </div>
                 </div>
