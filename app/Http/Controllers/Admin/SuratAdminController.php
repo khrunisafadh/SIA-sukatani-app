@@ -440,6 +440,12 @@ class SuratAdminController extends Controller
                 'actor' => $history->actor?->name,
                 'at' => $history->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
             ]),
+            'whatsapp_wame_url' => $letter->status !== LetterStatus::DIAJUKAN
+                ? $this->whatsapp->buildWaMeUrl($letter)
+                : null,
+            'whatsapp_recipient_phone' => $this->whatsapp->normalizePhone(
+                $this->whatsapp->resolveRecipientPhone($letter)
+            ),
             'whatsapp_notifications' => Schema::hasTable('whatsapp_notifications')
                 ? $letter->whatsappNotifications()->get()->map(fn ($wa) => [
                     'id' => $wa->id,

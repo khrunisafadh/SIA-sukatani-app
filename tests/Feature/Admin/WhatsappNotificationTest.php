@@ -160,6 +160,36 @@ class WhatsappNotificationTest extends TestCase
         $this->assertDatabaseCount('whatsapp_notifications', 1);
     }
 
+    public function test_wame_prefilled_url_is_generated_for_issued_letter(): void
+    {
+        $letter = PengajuanSurat::create([
+            'nomor' => 'TRK-2026-0004',
+            'nomor_surat' => '004/SK/RT01/XII/2026',
+            'pemohon_id' => $this->wargaUser->id,
+            'created_by' => $this->wargaUser->id,
+            'jenis_surat' => LetterType::KETERANGAN,
+            'keperluan' => 'Domisili',
+            'status' => LetterStatus::TERBIT,
+            'pdf_path' => 'letters/dummy.pdf',
+            'last_activity_at' => now(),
+        ]);
+
+        $service = app(WhatsappGatewayService::class);
+        $url = $service->buildWaMeUrl($letter);
+
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $url);
+        $this->assertStringContainsString('004%2FSK%2FRT01%2FXII%2F2026', $url);
+
+        $this->actingAs($this->ketuaRt)
+            ->get(route('admin.surat.show', $letter))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Surat/Show')
+                ->where('letter.whatsapp_wame_url', $url)
+                ->where('letter.whatsapp_recipient_phone', '6281234567890')
+            );
+    }
+
     public function test_fonnte_driver_sends_http_request_when_configured(): void
     {
         Http::fake([
