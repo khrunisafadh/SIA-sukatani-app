@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import AppToast from '@/Components/AppToast';
 import { Link, usePage, router } from '@inertiajs/react';
 import {
@@ -11,6 +11,10 @@ import {
     Coins,
     LogOut,
     ChevronRight,
+    Menu,
+    PanelLeftClose,
+    PanelLeftOpen,
+    X,
 } from 'lucide-react';
 
 export default function AdminLayout({
@@ -22,6 +26,22 @@ export default function AdminLayout({
 }) {
     const { auth } = usePage().props;
     const user = auth?.user;
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(() => {
+        if (typeof window === 'undefined') return true;
+        const saved = window.localStorage.getItem('sia_sidebar_open');
+        return saved === null ? true : saved === 'true';
+    });
+
+    const toggleDesktopSidebar = () => {
+        setSidebarOpen((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('sia_sidebar_open', String(next));
+            }
+            return next;
+        });
+    };
 
     const isAdmin = user?.role === 'ketua_rt';
     const canLetters =
@@ -58,16 +78,38 @@ export default function AdminLayout({
         <div className="min-h-screen bg-[#F4F7FA] font-sans antialiased text-[#1A253C]">
             <AppToast />
 
+            {/* Mobile Sidebar Backdrop */}
+            {mobileOpen && (
+                <div
+                    className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+                    onClick={() => setMobileOpen(false)}
+                />
+            )}
+
             {/* Sidebar */}
-            <aside className="fixed inset-y-0 left-0 z-30 flex w-[260px] flex-col justify-between bg-[#287971] text-white shadow-sm">
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col justify-between bg-[#287971] text-white shadow-sm transition-transform duration-200 ${
+                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
+                } ${sidebarOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}
+            >
                 <div className="overflow-y-auto p-6">
-                    <div className="mb-8">
-                        <h1 className="font-heading text-lg font-bold leading-snug tracking-tight">
-                            SIA Sukatani
-                        </h1>
-                        <p className="mt-1 text-[11px] text-[#A7D7D0]">
-                            Administrasi Rukun Tetangga
-                        </p>
+                    <div className="mb-8 flex items-center justify-between">
+                        <div>
+                            <h1 className="font-heading text-lg font-bold leading-snug tracking-tight">
+                                SIA Sukatani
+                            </h1>
+                            <p className="mt-1 text-[11px] text-[#A7D7D0]">
+                                Administrasi Rukun Tetangga
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setMobileOpen(false)}
+                            className="rounded-lg p-1 text-[#A7D7D0] hover:text-white lg:hidden"
+                            aria-label="Tutup menu"
+                        >
+                            <X className="h-5 w-5" />
+                        </button>
                     </div>
 
                     <nav aria-label="Navigasi admin" className="space-y-6">
@@ -211,16 +253,43 @@ export default function AdminLayout({
             </aside>
 
             {/* Main content */}
-            <div className="ml-[260px] flex min-h-screen min-w-0 flex-col">
+            <div
+                className={`ml-0 flex min-h-screen min-w-0 flex-col transition-all duration-200 ${
+                    sidebarOpen ? 'lg:ml-[260px]' : 'lg:ml-0'
+                }`}
+            >
                 {/* Topbar */}
-                <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-6 lg:px-10">
-                    <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E8F84]">
-                            SIA RT 01/08 Sukatani
-                        </p>
-                        <p className="mt-1 text-xs text-[#718096]">
-                            Kecamatan Tapos, Kota Depok
-                        </p>
+                <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 sm:px-6 lg:px-10">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => setMobileOpen(true)}
+                            className="rounded-lg p-1.5 text-[#1A253C] hover:bg-slate-100 lg:hidden cursor-pointer"
+                            aria-label="Buka menu"
+                        >
+                            <Menu className="h-5 w-5" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleDesktopSidebar}
+                            className="hidden lg:inline-flex items-center justify-center rounded-lg p-1.5 text-[#4A5568] hover:bg-slate-100 hover:text-[#1A253C] transition-colors cursor-pointer"
+                            title={sidebarOpen ? 'Sembunyikan menu kiri' : 'Tampilkan menu kiri'}
+                            aria-label={sidebarOpen ? 'Sembunyikan menu kiri' : 'Tampilkan menu kiri'}
+                        >
+                            {sidebarOpen ? (
+                                <PanelLeftClose className="h-5 w-5" />
+                            ) : (
+                                <PanelLeftOpen className="h-5 w-5" />
+                            )}
+                        </button>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E8F84]">
+                                SIA RT 01/08 Sukatani
+                            </p>
+                            <p className="mt-1 text-xs text-[#718096]">
+                                Kecamatan Tapos, Kota Depok
+                            </p>
+                        </div>
                     </div>
 
                     <Link
