@@ -32,10 +32,14 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         $pendingLettersCount = 0;
-        if ($user && in_array($user->role, ['ketua_rt', 'sekretaris'], true) && \Illuminate\Support\Facades\Schema::hasTable('pengajuan_surat')) {
-            $pendingLettersCount = \App\Models\PengajuanSurat::query()
-                ->where('status', \App\Support\LetterStatus::DIAJUKAN)
-                ->count();
+        if ($user && in_array($user->role, ['ketua_rt', 'sekretaris'], true)) {
+            try {
+                $pendingLettersCount = \App\Models\PengajuanSurat::query()
+                    ->where('status', \App\Support\LetterStatus::DIAJUKAN)
+                    ->count();
+            } catch (\Throwable) {
+                $pendingLettersCount = 0;
+            }
         }
 
         return [
