@@ -224,14 +224,14 @@ class WhatsappGatewayService
         }
 
         // Fallback dummy number untuk demo jika profil warga belum memiliki nomor WA
-        return '6281200000001';
+        return '6285697913475';
     }
 
     public function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D+/', '', $phone);
         if ($digits === '') {
-            return '6281200000001';
+            return '6285697913475';
         }
 
         if (str_starts_with($digits, '0')) {
