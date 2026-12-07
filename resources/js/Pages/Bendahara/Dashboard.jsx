@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import AdminLayout from '@/Layouts/AdminLayout';
+import ConfirmModal from '@/Components/ConfirmModal';
+import { Head, router, useForm } from '@inertiajs/react';
 import {
   Wallet,
   TrendingUp,
@@ -7,16 +9,8 @@ import {
   Plus,
   Trash2,
   Calendar,
-  Filter,
-  ArrowRight,
   ExternalLink,
-  CheckCircle2,
-  AlertCircle,
-  FileSpreadsheet,
   Coins,
-  LogOut,
-  Building2,
-  ShieldCheck,
   ChevronDown,
   X
 } from 'lucide-react';
@@ -29,8 +23,9 @@ export default function BendaharaDashboard({
   selectedPeriod = 'Januari–Juni 2025',
   kategoriList = ['Iuran Warga', 'Operasional & Kebersihan', 'Perawatan Fasilitas', 'Kegiatan Warga', 'Sosial & Dana Darurat'],
 }) {
-  const { auth, flash } = usePage().props;
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [currentPeriod, setCurrentPeriod] = useState(selectedPeriod);
 
   const formatRupiah = (number) => {
@@ -68,16 +63,16 @@ export default function BendaharaDashboard({
     });
   };
 
-  const handleDelete = (id, keterangan) => {
-    if (confirm(`Hapus catatan transaksi: "${keterangan}"?`)) {
-      router.delete(route('bendahara.transaksi.destroy', id), {
-        preserveScroll: true,
-      });
-    }
-  };
-
-  const logout = () => {
-    router.post(route('logout'));
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    router.delete(route('bendahara.transaksi.destroy', deleteTarget.id), {
+      preserveScroll: true,
+      onFinish: () => {
+        setDeleting(false);
+        setDeleteTarget(null);
+      },
+    });
   };
 
   // Hitung nilai tertinggi bulanan untuk skala bar chart
@@ -87,190 +82,132 @@ export default function BendaharaDashboard({
   );
 
   return (
-    <>
-      <Head title="Dashboard Bendahara - Kelola Aliran Kas RT 01/08" />
+    <AdminLayout
+      title="Manajemen Kas & Keuangan RT"
+      description="Kelola pemasukan iuran, pengeluaran operasional, serta transparansi arus kas RT 01/08 secara real-time."
+      breadcrumbs={[
+        { label: 'Keuangan & Kas RT' },
+        { label: 'Manajemen Kas RT' },
+      ]}
+      actions={
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href="/#transparansi-kas"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A253C] shadow-xs transition hover:bg-slate-50"
+          >
+            <ExternalLink className="h-3.5 w-3.5 text-[#0E8F84]" />
+            <span>Lihat di Landing Page</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0E8F84] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0B756C] cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Catat Transaksi Kas</span>
+          </button>
+        </div>
+      }
+    >
+      <Head title="Kas RT (Bendahara) - SIA Sukatani" />
 
-      <div className="min-h-screen bg-[#F4F7FA] font-sans antialiased text-[#10264F]">
-        {/* Top Navbar */}
-        <header className="sticky top-0 z-40 bg-[#006B61] text-white shadow-md">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center font-bold text-white border border-white/20 shadow-inner">
-                <Coins className="w-5 h-5 text-[#A8E5DE]" />
-              </div>
-              <div>
-                <h1 className="font-heading font-extrabold text-base sm:text-lg leading-tight tracking-tight">
-                  SIA Sukatani • Modul Bendahara
-                </h1>
-                <p className="text-[11px] text-[#A8E5DE]">
-                  RT 01 / RW 08 Kelurahan Sukatani, Tapos
-                </p>
-              </div>
+      <div className="space-y-6">
+        {/* Controls: Periode Filter */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEFF5] shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#E8F6F4] flex items-center justify-center text-[#0E8F84]">
+              <Calendar className="w-4 h-4" />
             </div>
-
-            <div className="flex items-center gap-2 sm:gap-4">
-              <a
-                href="/#transparansi-kas"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-[#A8E5DE] hover:text-white transition-all border border-white/10"
-              >
-                <span>Lihat di Landing Page</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              <div className="h-6 w-[1px] bg-white/20 hidden sm:block" />
-
-              <div className="flex items-center gap-2.5">
-                <div className="text-right hidden sm:block">
-                  <div className="text-xs font-bold leading-none">{auth?.user?.name || 'Ahmad Fauzi'}</div>
-                  <div className="text-[10px] text-[#A8E5DE] mt-0.5">Bendahara RT 01</div>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-[#00554D] border border-[#A8E5DE]/40 flex items-center justify-center font-bold text-xs text-[#A8E5DE]">
-                  BD
-                </div>
-                <button
-                  onClick={logout}
-                  title="Keluar dari akun"
-                  className="p-2 rounded-lg bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Main Content Container */}
-        <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-          {/* Flash message */}
-          {flash?.success && (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-2.5 font-medium">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-                <span>{flash.success}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Sync & Realtime Banner */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-[#006B61] to-[#0A887B] text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#A8E5DE] uppercase tracking-wider">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#A8E5DE]" />
-                Sinkronisasi Landing Page Aktif
-              </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold font-heading tracking-tight">
-                Transparansi &amp; Manajemen Aliran Kas RT
-              </h2>
-              <p className="text-xs sm:text-sm text-white/80 max-w-2xl leading-relaxed">
-                Setiap mutasi pemasukan dan pengeluaran kas yang Anda kelola di halaman ini secara otomatis langsung terbit dan memperbarui grafik di beranda publik warga.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#006B61] hover:bg-slate-100 font-bold text-xs sm:text-sm shadow transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4 text-[#006B61]" />
-                <span>Catat Transaksi Kas</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Controls: Periode Filter */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-sm">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#006B61]" />
-              <span className="text-xs sm:text-sm font-bold text-[#10264F]">
-                Periode Laporan Keuangan:
+            <div>
+              <span className="text-xs sm:text-sm font-bold text-[#1A253C] block">
+                Periode Laporan Keuangan
               </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <select
-                  value={currentPeriod}
-                  onChange={handlePeriodChange}
-                  className="appearance-none bg-[#F8FAFC] border border-[#CBD5E1] text-[#10264F] text-xs font-semibold py-2 pl-3.5 pr-9 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#006B61] cursor-pointer"
-                >
-                  {periods.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#68748A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-              <span className="text-[11px] text-[#68748A]">
-                Pembaruan: {summary.pembaruanTerakhir}
+              <span className="text-[11px] text-[#718096]">
+                Pembaruan terakhir: {summary.pembaruanTerakhir}
               </span>
             </div>
           </div>
 
-          {/* 3 KPI Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Card 1: Saldo Akhir */}
-            <div className="p-6 rounded-2xl bg-[#0F685D] text-white shadow-sm flex flex-col justify-between space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#A8E5DE] uppercase tracking-wider">
-                  Saldo Akhir Kas
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                  <Wallet className="w-4 h-4 text-[#A8E5DE]" />
-                </div>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight font-heading">
-                  {formatRupiah(summary.saldoAkhir)}
-                </div>
-                <div className="mt-2 text-[11px] text-[#A8E5DE]/90 font-medium">
-                  {currentPeriod} • Siap diaudit warga
-                </div>
+          <div className="relative">
+            <select
+              value={currentPeriod}
+              onChange={handlePeriodChange}
+              className="appearance-none bg-[#F8FAFC] border border-[#CBD5E1] text-[#1A253C] text-xs font-semibold py-2.5 pl-3.5 pr-9 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E8F84]/30 focus:border-[#0E8F84] cursor-pointer"
+            >
+              {periods.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-4 h-4 text-[#718096] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+        </div>
+
+        {/* 3 KPI Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Card 1: Saldo Akhir */}
+          <div className="p-6 rounded-2xl bg-[#287971] text-white shadow-sm flex flex-col justify-between space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-[#A7D7D0] uppercase tracking-wider">
+                Saldo Akhir Kas
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                <Wallet className="w-4 h-4 text-[#89F5E7]" />
               </div>
             </div>
-
-            {/* Card 2: Total Pemasukan */}
-            <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#68748A] uppercase tracking-wider">
-                  Total Pemasukan
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-[#E7F6EF] flex items-center justify-center">
-                  <TrendingUp className="w-4 h-4 text-[#0F8F83]" />
-                </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading">
+                {formatRupiah(summary.saldoAkhir)}
               </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight font-heading text-[#10264F]">
-                  {formatRupiah(summary.totalPemasukan)}
-                </div>
-                <div className="mt-2 text-[11px] text-[#8C98A9] font-medium">
-                  Iuran warga &amp; donasi sukarela
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3: Total Pengeluaran */}
-            <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#68748A] uppercase tracking-wider">
-                  Total Pengeluaran
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-[#FEECEB] flex items-center justify-center">
-                  <TrendingDown className="w-4 h-4 text-[#E5484D]" />
-                </div>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight font-heading text-[#10264F]">
-                  {formatRupiah(summary.totalPengeluaran)}
-                </div>
-                <div className="mt-2 text-[11px] text-[#8C98A9] font-medium">
-                  Operasional, fasilitas &amp; kebersihan
-                </div>
+              <div className="mt-1.5 text-[11px] text-[#D0EBE7] font-medium">
+                {currentPeriod} • Tersinkronisasi ke beranda publik
               </div>
             </div>
           </div>
+
+          {/* Card 2: Total Pemasukan */}
+          <div className="p-6 rounded-2xl bg-white border border-[#EAEFF5] shadow-sm flex flex-col justify-between space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-[#718096] uppercase tracking-wider">
+                Total Pemasukan
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-[#E8F6F4] flex items-center justify-center">
+                <TrendingUp className="w-4 h-4 text-[#0E8F84]" />
+              </div>
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-[#1A253C]">
+                {formatRupiah(summary.totalPemasukan)}
+              </div>
+              <div className="mt-1.5 text-[11px] text-[#718096] font-medium">
+                Iuran warga &amp; donasi sukarela
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Total Pengeluaran */}
+          <div className="p-6 rounded-2xl bg-white border border-[#EAEFF5] shadow-sm flex flex-col justify-between space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-[#718096] uppercase tracking-wider">
+                Total Pengeluaran
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-[#FEECEB] flex items-center justify-center">
+                <TrendingDown className="w-4 h-4 text-[#E5484D]" />
+              </div>
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-[#1A253C]">
+                {formatRupiah(summary.totalPengeluaran)}
+              </div>
+              <div className="mt-1.5 text-[11px] text-[#718096] font-medium">
+                Operasional, fasilitas &amp; kebersihan
+              </div>
+            </div>
+          </div>
+        </div>
 
           {/* Chart Section: Arus Kas Bulanan */}
           <div className="bg-white p-6 sm:p-7 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
@@ -415,7 +352,7 @@ export default function BendaharaDashboard({
                         <td className="py-4 pl-4 text-center whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() => handleDelete(tx.id, tx.keterangan)}
+                            onClick={() => setDeleteTarget({ id: tx.id, keterangan: tx.keterangan })}
                             className="p-1.5 rounded-lg text-[#8C98A9] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                             title="Hapus transaksi"
                           >
@@ -429,14 +366,24 @@ export default function BendaharaDashboard({
               </table>
             </div>
           </div>
-        </main>
       </div>
+
+      {/* Modal Konfirmasi Hapus */}
+      <ConfirmModal
+        show={deleteTarget !== null}
+        title="Hapus Catatan Transaksi?"
+        description={`Apakah Anda yakin ingin menghapus transaksi "${deleteTarget?.keterangan || ''}"? Data saldo akan otomatis diperbarui.`}
+        confirmLabel="Ya, Hapus Transaksi"
+        processing={deleting}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
 
       {/* Modal Tambah Transaksi */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
           <div className="w-full max-w-[500px] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 bg-[#006B61] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#287971] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Coins className="w-5 h-5 text-[#A8E5DE]" />
                 <h3 className="font-heading font-bold text-base">Catat Transaksi Kas Baru</h3>
@@ -551,7 +498,7 @@ export default function BendaharaDashboard({
                 <button
                   type="submit"
                   disabled={processing}
-                  className="px-4 py-2 text-xs font-bold text-white bg-[#006B61] hover:bg-[#00554D] rounded-xl shadow-sm transition-all disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#0E8F84] hover:bg-[#0B756C] rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {processing ? 'Menyimpan...' : 'Simpan Transaksi Kas'}
                 </button>
@@ -560,6 +507,6 @@ export default function BendaharaDashboard({
           </div>
         </div>
       )}
-    </>
+    </AdminLayout>
   );
 }
