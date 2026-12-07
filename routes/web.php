@@ -110,6 +110,7 @@ Route::middleware(['auth', 'role:ketua_rt,sekretaris'])->prefix('admin')->name('
     Route::post('pengajuan-surat/{pengajuanSurat}/pengesahan/rt', [SuratAdminController::class, 'confirmRt'])->name('surat.confirm-rt');
     Route::post('pengajuan-surat/{pengajuanSurat}/pengesahan/rw', [SuratAdminController::class, 'confirmRw'])->name('surat.confirm-rw');
     Route::post('pengajuan-surat/{pengajuanSurat}/pengesahan', [SuratAdminController::class, 'confirmEndorsement'])->name('surat.confirm');
+    Route::post('pengajuan-surat/{pengajuanSurat}/resend-whatsapp', [SuratAdminController::class, 'resendWhatsapp'])->name('surat.resend-whatsapp');
     Route::get('pengajuan-surat/{pengajuanSurat}/pdf', [SuratAdminController::class, 'preview'])->name('surat.pdf.preview');
     Route::get('pengajuan-surat/{pengajuanSurat}/pdf/unduh', [SuratAdminController::class, 'download'])->name('surat.pdf.download');
 

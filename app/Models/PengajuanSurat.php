@@ -89,6 +89,11 @@ class PengajuanSurat extends Model
         return $this->hasMany(PengajuanSuratHistory::class, 'pengajuan_surat_id')->orderBy('created_at');
     }
 
+    public function whatsappNotifications(): HasMany
+    {
+        return $this->hasMany(WhatsappNotification::class, 'pengajuan_surat_id')->orderByDesc('created_at');
+    }
+
     public function isDiajukan(): bool
     {
         return $this->status === LetterStatus::DIAJUKAN;

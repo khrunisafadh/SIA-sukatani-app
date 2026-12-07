@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanSurat;
 use App\Services\LetterPdfService;
+use App\Services\WhatsappGatewayService;
 use App\Support\AuditLogger;
 use App\Support\LetterStatus;
 use App\Support\LetterType;
@@ -12,6 +13,7 @@ use App\Support\Roles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,7 +22,10 @@ use Throwable;
 
 class SuratAdminController extends Controller
 {
-    public function __construct(private readonly LetterPdfService $pdfs) {}
+    public function __construct(
+        private readonly LetterPdfService $pdfs,
+        private readonly WhatsappGatewayService $whatsapp,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -180,9 +185,15 @@ class SuratAdminController extends Controller
             'nomor_surat' => $pengajuanSurat->nomor_surat,
         ]);
 
+        $waLog = $this->whatsapp->sendLetterIssuedNotification($pengajuanSurat, $actor);
+
+        $flashMessage = $waLog
+            ? "Permohonan berhasil diverifikasi, surat diterbitkan, dan notifikasi WhatsApp otomatis telah dikirim ke {$waLog->phone}."
+            : 'Permohonan berhasil diverifikasi dan surat telah diterbitkan.';
+
         return redirect()
             ->route('admin.surat.show', $pengajuanSurat)
-            ->with('success', 'Permohonan berhasil diverifikasi dan surat telah diterbitkan.');
+            ->with('success', $flashMessage);
     }
 
     /**
@@ -219,6 +230,8 @@ class SuratAdminController extends Controller
         });
 
         AuditLogger::record($actor, 'letter.rt_endorsed', PengajuanSurat::class, $pengajuanSurat->id);
+
+        $this->whatsapp->sendLetterEndorsedNotification($pengajuanSurat, 'RT', $actor);
 
         return redirect()
             ->route('admin.surat.show', $pengajuanSurat)
@@ -260,9 +273,33 @@ class SuratAdminController extends Controller
 
         AuditLogger::record($actor, 'letter.rw_endorsed', PengajuanSurat::class, $pengajuanSurat->id);
 
+        $this->whatsapp->sendLetterEndorsedNotification($pengajuanSurat, 'RW', $actor);
+
         return redirect()
             ->route('admin.surat.show', $pengajuanSurat)
             ->with('success', 'Pengesahan Ketua RW berhasil dicatat.');
+    }
+
+    /**
+     * Kirim ulang notifikasi WhatsApp konfirmasi surat terbit secara manual oleh pengurus.
+     */
+    public function resendWhatsapp(Request $request, PengajuanSurat $pengajuanSurat): RedirectResponse
+    {
+        $this->assertCanManageLetters($request);
+
+        if ($pengajuanSurat->status === LetterStatus::DIAJUKAN) {
+            throw ValidationException::withMessages([
+                'status' => 'Notifikasi surat terbit hanya dapat dikirim setelah surat diverifikasi/diterbitkan.',
+            ]);
+        }
+
+        $waLog = $this->whatsapp->sendLetterIssuedNotification($pengajuanSurat, $request->user());
+
+        return redirect()
+            ->route('admin.surat.show', $pengajuanSurat)
+            ->with('success', $waLog
+                ? "Notifikasi WhatsApp berhasil dikirim ulang ke {$waLog->phone}."
+                : 'Notifikasi WhatsApp sedang dinonaktifkan.');
     }
 
     /**
@@ -403,6 +440,19 @@ class SuratAdminController extends Controller
                 'actor' => $history->actor?->name,
                 'at' => $history->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
             ]),
+            'whatsapp_notifications' => Schema::hasTable('whatsapp_notifications')
+                ? $letter->whatsappNotifications()->get()->map(fn ($wa) => [
+                    'id' => $wa->id,
+                    'recipient_name' => $wa->recipient_name,
+                    'phone' => $wa->phone,
+                    'event' => $wa->event,
+                    'message' => $wa->message,
+                    'driver' => $wa->driver,
+                    'status' => $wa->status,
+                    'message_id' => $wa->provider_response['message_id'] ?? null,
+                    'sent_at' => $wa->sent_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i:s'),
+                ])
+                : [],
         ];
     }
 

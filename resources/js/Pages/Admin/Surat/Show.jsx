@@ -3,13 +3,28 @@ import StatusBadge from '@/Components/StatusBadge';
 import { useToast } from '@/Components/AppToast';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, CheckCircle2, Download, Eye, FileCheck, PenTool, ShieldCheck } from 'lucide-react';
+import { Check, CheckCircle2, Download, Eye, FileCheck, MessageSquare, PenTool, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmRw }) {
     const { notify } = useToast();
     const [actionType, setActionType] = useState(null); // 'verify', 'confirmRt', 'confirmRw'
     const [processing, setProcessing] = useState(false);
+    const [resendingWa, setResendingWa] = useState(false);
+
+    const handleResendWhatsapp = () => {
+        setResendingWa(true);
+        router.post(
+            route('admin.surat.resend-whatsapp', letter.id),
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setResendingWa(false),
+                onSuccess: () => notify('success', 'Notifikasi WhatsApp berhasil dikirim ulang.'),
+                onError: () => notify('error', 'Gagal mengirim ulang notifikasi WhatsApp.'),
+            },
+        );
+    };
 
     const downloadPdf = async () => {
         if (!letter.can_download || !letter.download_url) {
@@ -315,18 +330,88 @@ export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmR
                     </div>
                 </section>
 
-                <section className="card-admin p-6 space-y-3">
-                    <h3 className="text-sm font-bold text-[#1A253C] font-heading">Riwayat status</h3>
-                    <ol className="mt-4 space-y-4">
-                        {letter.histories.map((item) => (
-                            <li key={item.id} className="border-l-2 border-[#0F685D] pl-3.5 space-y-0.5">
-                                <p className="text-xs font-bold text-[#1A253C]">{item.status_label}</p>
-                                <p className="text-[11px] text-[#718096]">{item.at} · {item.actor || 'Sistem'}</p>
-                                {item.keterangan && <p className="mt-1 text-xs text-[#4A5568]">{item.keterangan}</p>}
-                            </li>
-                        ))}
-                    </ol>
-                </section>
+                <div className="space-y-6">
+                    <section className="card-admin p-6 space-y-3">
+                        <h3 className="text-sm font-bold text-[#1A253C] font-heading">Riwayat status</h3>
+                        <ol className="mt-4 space-y-4">
+                            {letter.histories.map((item) => (
+                                <li key={item.id} className="border-l-2 border-[#0F685D] pl-3.5 space-y-0.5">
+                                    <p className="text-xs font-bold text-[#1A253C]">{item.status_label}</p>
+                                    <p className="text-[11px] text-[#718096]">{item.at} · {item.actor || 'Sistem'}</p>
+                                    {item.keterangan && <p className="mt-1 text-xs text-[#4A5568]">{item.keterangan}</p>}
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+
+                    <section className="card-admin p-6 space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7F8F0] text-[#11704E]">
+                                    <MessageSquare className="h-4 w-4" />
+                                </span>
+                                <div>
+                                    <h3 className="text-sm font-bold text-[#1A253C] font-heading">
+                                        Notifikasi WhatsApp
+                                    </h3>
+                                    <p className="text-[11px] text-[#718096]">Gateway Otomatis Warga</p>
+                                </div>
+                            </div>
+
+                            {letter.status !== 'diajukan' && (
+                                <button
+                                    type="button"
+                                    disabled={resendingWa}
+                                    onClick={handleResendWhatsapp}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-[11px] font-semibold text-[#334155] hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
+                                >
+                                    <RefreshCw className={`h-3 w-3 ${resendingWa ? 'animate-spin' : ''}`} />
+                                    <span>Kirim Ulang</span>
+                                </button>
+                            )}
+                        </div>
+
+                        {letter.whatsapp_notifications && letter.whatsapp_notifications.length > 0 ? (
+                            <div className="space-y-3">
+                                {letter.whatsapp_notifications.map((wa) => (
+                                    <div
+                                        key={wa.id}
+                                        className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-1.5 text-xs"
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="font-mono font-semibold text-[#1A253C]">
+                                                +{wa.phone}
+                                            </span>
+                                            <span
+                                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                                    wa.status === 'failed'
+                                                        ? 'bg-rose-100 text-rose-700'
+                                                        : 'bg-emerald-100 text-emerald-700'
+                                                }`}
+                                            >
+                                                {wa.status === 'sent_dummy'
+                                                    ? 'Terkirim (Dummy)'
+                                                    : wa.status === 'sent'
+                                                      ? 'Terkirim'
+                                                      : 'Gagal'}
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] text-[#64748B]">
+                                            {wa.sent_at} · {wa.message_id || wa.driver}
+                                        </p>
+                                        <p className="whitespace-pre-line rounded-lg bg-white border border-[#EDF2F7] p-2 text-[11px] text-[#334155] leading-relaxed">
+                                            {wa.message}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-xs text-[#718096] italic">
+                                Belum ada notifikasi WhatsApp dikirim. Pesan konfirmasi akan dikirim otomatis saat surat diverifikasi / disetujui Ketua RT.
+                            </p>
+                        )}
+                    </section>
+                </div>
             </div>
 
             {letter.can_preview && (
