@@ -164,7 +164,7 @@ export default function Welcome({ canLogin = true, kasData = null }) {
                   href={route('login')}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#00655C] hover:bg-[#005049] text-white text-xs font-semibold shadow-sm transition-all"
                 >
-                  <span>Login Warga</span>
+                  <span>Login</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               )}
@@ -672,7 +672,7 @@ export default function Welcome({ canLogin = true, kasData = null }) {
                     <span className="w-2 h-2 rounded-full bg-[#65D1C4]" />
                   </div>
                   <h3 className="text-base font-bold text-white font-heading">
-                    Login Warga
+                    Login
                   </h3>
                   <p className="text-xs text-[#E4E9F0]/80 leading-relaxed">
                     Masuk menggunakan akun warga yang telah terdaftar.

@@ -1,23 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link } from '@inertiajs/react';
-import { 
-  Home,
-  Users, 
-  ArrowLeftRight, 
-  FileText, 
-  ShieldCheck, 
-  UserCog, 
-  LogOut, 
-  Plus, 
+import {
+  Users,
+  ArrowLeftRight,
+  FileText,
+  Plus,
   ChevronRight,
   Check,
-  CheckCircle2,
   Clock,
   ArrowRight,
   X,
   IdCard,
-  Contact,
-  HelpCircle
 } from 'lucide-react';
 
 export default function AdminDashboard({ auth, stats: propStats, recentLetters: propRecentLetters, recentHistories: propRecentHistories }) {
@@ -168,181 +162,27 @@ export default function AdminDashboard({ auth, stats: propStats, recentLetters: 
     : fallbackActivities;
 
   return (
-    <>
+    <AdminLayout
+      title={`Selamat datang, ${auth?.user?.name || 'Pak Budi'}`}
+      description={`${todayDateFormatted} • Berikut ringkasan administrasi RT 01/08 hari ini.`}
+      breadcrumbs={[
+        { label: 'Beranda' },
+      ]}
+      actions={
+        <Link
+          href={route('admin.warga.create')}
+          className="btn-admin-primary"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Tambah data warga</span>
+        </Link>
+      }
+    >
       <Head title="Dashboard - SIA Sukatani" />
 
-      <div className="min-h-screen bg-[#F6F8FB] font-sans antialiased text-[#1A253C] flex">
-        {/* ================= SIDEBAR TEAL GELAP (#287971) ================= */}
-        <aside className="w-[260px] bg-[#287971] text-white flex flex-col justify-between fixed inset-y-0 left-0 z-30 select-none shadow-sm">
-          <div className="p-6">
-            {/* Header Brand */}
-            <div className="mb-8">
-              <h1 className="font-bold text-lg text-white font-heading tracking-tight leading-snug">
-                SIA Sukatani
-              </h1>
-              <p className="text-[11px] text-[#A7D7D0] mt-0.5">
-                Administrasi Rukun Tetangga
-              </p>
-            </div>
-
-            {/* Menu Navigasi */}
-            <div className="space-y-6">
-              <div className="space-y-1">
-                <span className="block px-3 text-[10px] font-bold tracking-widest uppercase text-[#96C7C0] mb-2">
-                  MENU UTAMA
-                </span>
-
-                {/* Beranda (Active State: rounded gelap #1C5F57) */}
-                <Link
-                  href={route('admin.dashboard')}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1C5F57] text-white text-xs font-semibold shadow-inner"
-                >
-                  <Home className="w-4 h-4 text-white" />
-                  <span>Beranda</span>
-                </Link>
-
-                {/* Data Warga */}
-                <Link
-                  href={route('admin.warga.index')}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#D0EBE7] hover:bg-[#206760] hover:text-white text-xs font-medium transition-colors"
-                >
-                  <Users className="w-4 h-4 text-[#A7D7D0]" />
-                  <span>Data Warga</span>
-                </Link>
-
-                {/* Pindah / Datang */}
-                <Link
-                  href={route('admin.mutasi.index')}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#D0EBE7] hover:bg-[#206760] hover:text-white text-xs font-medium transition-colors"
-                >
-                  <ArrowLeftRight className="w-4 h-4 text-[#A7D7D0]" />
-                  <span>Pindah / Datang</span>
-                </Link>
-
-                {/* Pengajuan Surat dengan Badge Oranye 2 */}
-                <Link
-                  href={route('admin.surat.index')}
-                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#D0EBE7] hover:bg-[#206760] hover:text-white text-xs font-medium transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <FileText className="w-4 h-4 text-[#A7D7D0]" />
-                    <span>Pengajuan Surat</span>
-                  </div>
-                  {(auth?.pending_letters_count ?? 0) > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-[#E58917] text-white flex items-center justify-center font-bold text-[10px]">
-                      {auth.pending_letters_count}
-                    </span>
-                  )}
-                </Link>
-
-                {/* Audit Trail */}
-                {auth?.user?.role === 'ketua_rt' && (
-                  <Link
-                    href={route('admin.audit-trail.index')}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#D0EBE7] hover:bg-[#206760] hover:text-white text-xs font-medium transition-colors"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-[#A7D7D0]" />
-                    <span>Audit Trail</span>
-                  </Link>
-                )}
-
-                {/* Pengguna & Role */}
-                <Link
-                  href={route('admin.users.index')}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#D0EBE7] hover:bg-[#206760] hover:text-white text-xs font-medium transition-colors"
-                >
-                  <UserCog className="w-4 h-4 text-[#A7D7D0]" />
-                  <span>Pengguna & Role</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Sidebar: Keamanan data & Tombol Keluar */}
-          <div className="p-5 space-y-4">
-            {/* Card Keamanan Data Semi-Transparan (#1E665E) */}
-            <div className="p-3.5 rounded-2xl bg-[#1E665E]/90 border border-[#358A81] flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#7BD4C9] flex-shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
-                <p className="text-[11px] font-bold text-white">Keamanan data</p>
-                <p className="text-[10px] text-[#A7D7D0] leading-relaxed">
-                  Akses mengikuti matriks RBAC backend.
-                </p>
-              </div>
-            </div>
-
-            {/* Tombol Keluar */}
-            <Link
-              method="post"
-              href={route('logout')}
-              as="button"
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#D0EBE7] hover:text-white hover:bg-[#206760] rounded-xl transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Keluar</span>
-            </Link>
-          </div>
-        </aside>
-
-        {/* ================= MAIN CONTENT AREA ================= */}
-        <div className="flex-1 pl-[260px] flex flex-col min-w-0">
-          {/* Header Bar */}
-          <header className="h-[72px] bg-white border-b border-[#EAEFF5] px-10 flex items-center justify-between sticky top-0 z-20">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#0E8F84]">
-                SIA RT 01/08 Sukatani
-              </span>
-              <span className="text-[#A0AEC0]">•</span>
-              <span className="text-xs text-[#718096] font-medium">Kecamatan Tapos, Kota Depok</span>
-            </div>
-
-            <Link
-              href={route('profile.edit')}
-              className="flex items-center gap-3 cursor-pointer py-1.5 px-2 rounded-xl hover:bg-slate-50 transition-colors"
-            >
-              <div className="w-9 h-9 rounded-full bg-[#EAF0FC] text-[#2F65CB] flex items-center justify-center font-bold text-xs">
-                {auth?.user?.name ? (auth.user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()) : 'BS'}
-              </div>
-              <div className="text-left">
-                <h4 className="text-xs font-bold text-[#1A253C] leading-none">
-                  {auth?.user?.name || 'Budi Santoso'}
-                </h4>
-                <p className="text-[10px] text-[#718096] mt-0.5">
-                  {auth?.user?.role_label || 'Ketua RT 01/08'}
-                </p>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[#A0AEC0] ml-1" />
-            </Link>
-          </header>
-
-          {/* Konten Halaman */}
-          <main className="p-10 space-y-6 max-w-[1240px] w-full">
-            {/* Greeting Header & Tombol Tambah Data Warga */}
-            <div className="flex items-end justify-between">
-              <div className="space-y-1">
-                <span className="text-[11px] font-bold tracking-wider uppercase text-[#2F65CB]">
-                  {todayDateFormatted}
-                </span>
-                <h2 className="text-[26px] font-bold text-[#1A253C] font-heading tracking-tight leading-tight">
-                  Selamat datang, {auth?.user?.name || 'Pak Budi'}
-                </h2>
-                <p className="text-xs text-[#718096]">
-                  Berikut ringkasan administrasi RT 01/08 hari ini.
-                </p>
-              </div>
-
-              {/* Tombol Hijau Gelap: + Tambah data warga */}
-              <Link
-                href={route('admin.warga.create')}
-                className="btn-admin-primary"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Tambah data warga</span>
-              </Link>
-            </div>
-
-            {/* 4 Stat Cards Row */}
-            <div className="grid grid-cols-4 gap-4 pt-1">
+      <div className="space-y-6">
+        {/* 4 Stat Cards Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {stats.map((stat, i) => {
                 const IconComp = stat.icon;
                 return (
@@ -523,8 +363,6 @@ export default function AdminDashboard({ auth, stats: propStats, recentLetters: 
                 })}
               </div>
             </div>
-          </main>
-        </div>
       </div>
 
       {/* ================= DRAWER SLIDE-OVER DETAIL PENGURUS RT ================= */}
@@ -646,6 +484,6 @@ export default function AdminDashboard({ auth, stats: propStats, recentLetters: 
           </div>
         </div>
       )}
-    </>
+    </AdminLayout>
   );
 }
