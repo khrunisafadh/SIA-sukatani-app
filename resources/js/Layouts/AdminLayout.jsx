@@ -8,9 +8,12 @@ import {
     FileText,
     ShieldCheck,
     UserCog,
+    Coins,
     LogOut,
     ChevronRight,
     Menu,
+    PanelLeftClose,
+    PanelLeftOpen,
     X,
 } from 'lucide-react';
 
@@ -24,6 +27,21 @@ export default function AdminLayout({
     const { auth } = usePage().props;
     const user = auth?.user;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(() => {
+        if (typeof window === 'undefined') return true;
+        const saved = window.localStorage.getItem('sia_sidebar_open');
+        return saved === null ? true : saved === 'true';
+    });
+
+    const toggleDesktopSidebar = () => {
+        setSidebarOpen((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('sia_sidebar_open', String(next));
+            }
+            return next;
+        });
+    };
 
     const isAdmin = user?.role === 'ketua_rt';
     const canLetters =
@@ -69,9 +87,11 @@ export default function AdminLayout({
             )}
 
             {/* Sidebar */}
-            <aside className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col justify-between bg-[#287971] text-white shadow-lg transition-transform duration-200 ease-in-out lg:z-30 lg:translate-x-0 ${
-                mobileOpen ? 'translate-x-0' : '-translate-x-full'
-            }`}>
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col justify-between bg-[#287971] text-white shadow-sm transition-transform duration-200 ${
+                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
+                } ${sidebarOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}
+            >
                 <div className="overflow-y-auto p-6">
                     <div className="mb-8 flex items-center justify-between">
                         <div>
@@ -85,10 +105,10 @@ export default function AdminLayout({
                         <button
                             type="button"
                             onClick={() => setMobileOpen(false)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 lg:hidden cursor-pointer"
-                            aria-label="Tutup navigasi"
+                            className="rounded-lg p-1 text-[#A7D7D0] hover:text-white lg:hidden"
+                            aria-label="Tutup menu"
                         >
-                            <X className="h-4 w-4" />
+                            <X className="h-5 w-5" />
                         </button>
                     </div>
 
@@ -233,23 +253,40 @@ export default function AdminLayout({
             </aside>
 
             {/* Main content */}
-            <div className="flex min-h-screen min-w-0 flex-col lg:ml-[260px]">
+            <div
+                className={`ml-0 flex min-h-screen min-w-0 flex-col transition-all duration-200 ${
+                    sidebarOpen ? 'lg:ml-[260px]' : 'lg:ml-0'
+                }`}
+            >
                 {/* Topbar */}
-                <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-4 sm:px-6 lg:px-10">
+                <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 sm:px-6 lg:px-10">
                     <div className="flex items-center gap-3 min-w-0">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(true)}
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#1A253C] hover:bg-slate-50 lg:hidden cursor-pointer shrink-0"
-                            aria-label="Buka menu navigasi"
+                            className="rounded-lg p-1.5 text-[#1A253C] hover:bg-slate-100 lg:hidden cursor-pointer"
+                            aria-label="Buka menu"
                         >
-                            <Menu className="h-5 w-5 text-[#287971]" />
+                            <Menu className="h-5 w-5" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleDesktopSidebar}
+                            className="hidden lg:inline-flex items-center justify-center rounded-lg p-1.5 text-[#4A5568] hover:bg-slate-100 hover:text-[#1A253C] transition-colors cursor-pointer"
+                            title={sidebarOpen ? 'Sembunyikan menu kiri' : 'Tampilkan menu kiri'}
+                            aria-label={sidebarOpen ? 'Sembunyikan menu kiri' : 'Tampilkan menu kiri'}
+                        >
+                            {sidebarOpen ? (
+                                <PanelLeftClose className="h-5 w-5" />
+                            ) : (
+                                <PanelLeftOpen className="h-5 w-5" />
+                            )}
                         </button>
                         <div className="min-w-0">
                             <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E8F84]">
                                 SIA RT 01/08 Sukatani
                             </p>
-                            <p className="mt-0.5 text-xs text-[#718096] truncate">
+                            <p className="mt-1 text-xs text-[#718096]">
                                 Kecamatan Tapos, Kota Depok
                             </p>
                         </div>
