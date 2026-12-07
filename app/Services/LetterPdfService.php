@@ -19,9 +19,7 @@ class LetterPdfService
 
     public function generate(PengajuanSurat $letter): string
     {
-        $letter->loadMissing(['pemohon', 'creator']);
-
-        $pdfBinary = $this->renderDocument($letter);
+        $pdfBinary = $this->renderBinary($letter);
 
         $relativePath = 'surat/'.$letter->nomor.'.pdf';
         $written = Storage::disk('local')->put($relativePath, $pdfBinary);
@@ -33,10 +31,25 @@ class LetterPdfService
         return $relativePath;
     }
 
+    public function renderBinary(PengajuanSurat $letter): string
+    {
+        $letter->loadMissing(['pemohon', 'creator']);
+
+        return $this->renderDocument($letter);
+    }
+
     public function absolutePath(PengajuanSurat $letter): ?string
     {
-        if (! $letter->pdf_path || ! Storage::disk('local')->exists($letter->pdf_path)) {
+        if (! $letter->pdf_path) {
             return null;
+        }
+
+        if (! Storage::disk('local')->exists($letter->pdf_path)) {
+            if ($letter->status === LetterStatus::TERBIT) {
+                $this->generate($letter);
+            } else {
+                return null;
+            }
         }
 
         return Storage::disk('local')->path($letter->pdf_path);
