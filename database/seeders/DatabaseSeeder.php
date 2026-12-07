@@ -169,5 +169,8 @@ class DatabaseSeeder extends Seeder
 
         // Jalankan AuditLogSeeder untuk modul audit trail & transparansi aktivitas sistem
         $this->call(AuditLogSeeder::class);
+
+        // Jalankan WargaBatchSeeder untuk 15 data warga RT 01/08 & akun simulasi Abdul Rozak
+        $this->call(WargaBatchSeeder::class);
     }
 }
