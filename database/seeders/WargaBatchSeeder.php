@@ -1,0 +1,266 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use App\Models\Warga;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class WargaBatchSeeder extends Seeder
+{
+    /**
+     * Seed 15 data warga RT 01/08 Sukatani & buat akun simulasi warga dari daftar tersebut.
+     */
+    public function run(): void
+    {
+        // Akun simulasi warga diambil dari daftar (No. 1: ABDUL ROZAK)
+        $simulasiUser = User::updateOrCreate(
+            ['username' => 'abdul.rozak'],
+            [
+                'name' => 'Abdul Rozak',
+                'email' => 'abdul.rozak@sukatani.id',
+                'role' => 'warga',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+                'must_change_password' => false,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $rows = [
+            [
+                'no_kk' => '3276103005120016',
+                'nik' => '3671062501720004',
+                'nama_lengkap' => 'Abdul Rozak',
+                'tempat_lahir' => 'Jakarta',
+                'tgl_lahir' => '1972-01-25',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+                'user_id' => $simulasiUser->id,
+                'no_wa' => '085697913475',
+            ],
+            [
+                'no_kk' => '3276101905160014',
+                'nik' => '3276021908980004',
+                'nama_lengkap' => 'Adam Leonard Lazuardi',
+                'tempat_lahir' => 'Jakarta',
+                'tgl_lahir' => '1998-08-19',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Pekapuran Raya Gg. Belong',
+                'nomor_rumah' => 'No. 16',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102209110003',
+                'nik' => '3276103110770002',
+                'nama_lengkap' => 'Ade Kurniawan',
+                'tempat_lahir' => 'Bogor',
+                'tgl_lahir' => '1977-10-31',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3201251905090007',
+                'nik' => '3201252801060004',
+                'nama_lengkap' => 'Adelio Putra Agung',
+                'tempat_lahir' => 'Bogor',
+                'tgl_lahir' => '2006-01-28',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Sukatani',
+                'nomor_rumah' => '-',
+                'rt' => '002',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102604120031',
+                'nik' => '3276106009020001',
+                'nama_lengkap' => 'Adellia Irmanda Azzahra',
+                'tempat_lahir' => 'Purbalingga',
+                'tgl_lahir' => '2002-09-20',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'P',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => 'No. 142',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102203100078',
+                'nik' => '3276106904850001',
+                'nama_lengkap' => 'Adi Sambodo Putro',
+                'tempat_lahir' => 'Sleman',
+                'tgl_lahir' => '1985-04-29',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => 'No. 74',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102904190026',
+                'nik' => '3273235409930002',
+                'nama_lengkap' => 'Adisty Kusuma Wardhani',
+                'tempat_lahir' => 'Ungaran',
+                'tgl_lahir' => '1993-09-14',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'P',
+                'nama_jalan' => 'Jl. Belong Pekapuran',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102111160005',
+                'nik' => '3276022501910001',
+                'nama_lengkap' => 'Afrizal Mustakim',
+                'tempat_lahir' => 'Pemalang',
+                'tgl_lahir' => '1991-01-25',
+                'status_perkawinan' => 'Cerai',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102001100045',
+                'nik' => '3276023010780007',
+                'nama_lengkap' => 'Agung Hariyadi',
+                'tempat_lahir' => 'Kebumen',
+                'tgl_lahir' => '1978-10-30',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Gg. Belong Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3201251905090007',
+                'nik' => '3201251402850006',
+                'nama_lengkap' => 'Agung Poernomo Soewondo',
+                'tempat_lahir' => 'Jakarta',
+                'tgl_lahir' => '1987-02-14',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Sukatani',
+                'nomor_rumah' => '-',
+                'rt' => '002',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276103006110015',
+                'nik' => '3276021808630010',
+                'nama_lengkap' => 'Agus Mulyanto',
+                'tempat_lahir' => 'Cilacap',
+                'tgl_lahir' => '1963-08-18',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => 'No. 190',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276101712210005',
+                'nik' => '3202141903950003',
+                'nama_lengkap' => 'Ahmad Ramdoni',
+                'tempat_lahir' => 'Sukabumi',
+                'tgl_lahir' => '1995-03-19',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102803110024',
+                'nik' => '3276020403700020',
+                'nama_lengkap' => 'Ahmad Royadi Bin Jubaedi',
+                'tempat_lahir' => 'Bogor',
+                'tgl_lahir' => '1970-03-04',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => 'No. 60',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276101410100007',
+                'nik' => '3276101501980002',
+                'nama_lengkap' => 'Aji Rahmadani',
+                'tempat_lahir' => 'Bogor',
+                'tgl_lahir' => '1998-01-15',
+                'status_perkawinan' => 'Belum Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => '-',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+            [
+                'no_kk' => '3276102501220017',
+                'nik' => '3271051005950005',
+                'nama_lengkap' => 'Aldha Taqwa Wibawa',
+                'tempat_lahir' => 'Bogor',
+                'tgl_lahir' => '1995-05-11',
+                'status_perkawinan' => 'Kawin',
+                'gender' => 'L',
+                'nama_jalan' => 'Kp. Babakan',
+                'nomor_rumah' => 'No. 43',
+                'rt' => '001',
+                'rw' => '008',
+            ],
+        ];
+
+        foreach ($rows as $row) {
+            $alamatParts = array_filter([
+                $row['nama_jalan'],
+                $row['nomor_rumah'] !== '-' ? $row['nomor_rumah'] : null,
+            ]);
+            $alamatLengkap = implode(' ', $alamatParts).", RT {$row['rt']}/RW {$row['rw']}, Kel. Sukatani, Tapos, Depok";
+
+            Warga::updateOrCreate(
+                ['nik' => $row['nik']],
+                [
+                    'user_id' => $row['user_id'] ?? null,
+                    'no_kk' => $row['no_kk'],
+                    'nama' => $row['nama_lengkap'],
+                    'nama_lengkap' => $row['nama_lengkap'],
+                    'gender' => $row['gender'],
+                    'jenis_kelamin' => $row['gender'],
+                    'tempat_lahir' => $row['tempat_lahir'],
+                    'tgl_lahir' => $row['tgl_lahir'],
+                    'tanggal_lahir' => $row['tgl_lahir'],
+                    'agama' => 'Islam',
+                    'shdk' => 'Kepala Keluarga',
+                    'nama_jalan' => $row['nama_jalan'],
+                    'blok_rumah' => $row['nama_jalan'],
+                    'nomor_rumah' => $row['nomor_rumah'],
+                    'alamat_lengkap' => $alamatLengkap,
+                    'status_perkawinan' => $row['status_perkawinan'],
+                    'status_domisili' => 'Warga Tetap (Pemilik Rumah)',
+                    'status_warga' => 'tetap',
+                    'status_administrasi' => 'Aktif',
+                    'no_wa' => $row['no_wa'] ?? null,
+                    'telepon' => $row['no_wa'] ?? null,
+                ]
+            );
+        }
+    }
+}
