@@ -9,6 +9,7 @@ import {
     ShieldCheck,
     UserCog,
     Coins,
+    ExternalLink,
     LogOut,
     ChevronRight,
     Menu,
@@ -44,6 +45,7 @@ export default function AdminLayout({
     };
 
     const isAdmin = user?.role === 'ketua_rt';
+    const isBendahara = user?.role === 'bendahara';
     const canLetters =
         user?.role === 'ketua_rt' ||
         user?.role === 'sekretaris';
@@ -113,6 +115,43 @@ export default function AdminLayout({
                     </div>
 
                     <nav aria-label="Navigasi admin" className="space-y-6">
+                        {isBendahara ? (
+                            <div className="space-y-1">
+                                <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-widest text-[#96C7C0]">
+                                    Menu Bendahara
+                                </span>
+
+                                {/* Kas RT (Bendahara) */}
+                                <Link
+                                    href={route('bendahara.dashboard')}
+                                    className={menuClass(
+                                        route().current('bendahara.*')
+                                    )}
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <Coins className={iconClass} />
+                                        Kas RT (Bendahara)
+                                    </span>
+
+                                    {route().current('bendahara.*') && (
+                                        <ChevronRight className="h-3.5 w-3.5 text-[#89F5E7]" />
+                                    )}
+                                </Link>
+
+                                {/* Transparansi Publik */}
+                                <a
+                                    href="/#transparansi-kas"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={menuClass(false)}
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <ExternalLink className={iconClass} />
+                                        Transparansi Publik
+                                    </span>
+                                </a>
+                            </div>
+                        ) : (
                         <div className="space-y-1">
                             <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-widest text-[#96C7C0]">
                                 Menu Utama
@@ -224,6 +263,7 @@ export default function AdminLayout({
                                 </Link>
                             )}
                         </div>
+                        )}
                     </nav>
                 </div>
 
