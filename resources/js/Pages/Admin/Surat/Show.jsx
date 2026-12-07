@@ -3,7 +3,7 @@ import StatusBadge from '@/Components/StatusBadge';
 import { useToast } from '@/Components/AppToast';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, CheckCircle2, Download, Eye, FileCheck, MessageSquare, PenTool, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Check, CheckCircle2, Download, ExternalLink, Eye, FileCheck, MessageSquare, PenTool, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmRw }) {
@@ -370,6 +370,19 @@ export default function SuratShow({ letter, canVerify, canConfirmRt, canConfirmR
                                 </button>
                             )}
                         </div>
+
+                        {letter.whatsapp_wame_url && (
+                            <a
+                                href={letter.whatsapp_wame_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#15803D]"
+                            >
+                                <MessageSquare className="h-4 w-4" />
+                                <span>Kirim Konfirmasi via WhatsApp (Gratis)</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                        )}
 
                         {letter.whatsapp_notifications && letter.whatsapp_notifications.length > 0 ? (
                             <div className="space-y-3">

@@ -6,6 +6,7 @@ use App\Models\PengajuanSurat;
 use App\Models\User;
 use App\Models\WhatsappNotification;
 use App\Support\AuditLogger;
+use App\Support\LetterStatus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -24,20 +25,9 @@ class WhatsappGatewayService
 
         $letter->loadMissing('pemohon.warga');
 
-        $recipientName = $letter->pemohon?->name
-            ?? ($letter->data_surat['nama'] ?? 'Warga RT 01/08');
-
+        $recipientName = $this->resolveRecipientName($letter);
         $phone = $this->resolveRecipientPhone($letter);
-        $nomorResmi = $letter->nomor_surat ?: $letter->nomor;
-        $jenisSurat = $letter->jenisLabel();
-
-        $message = "Halo *{$recipientName}*,\n\n"
-            ."Permohonan surat Anda telah *DISETUJUI & TERBIT* oleh Ketua RT 01/08 Sukatani.\n\n"
-            ."📄 *Jenis Surat:* {$jenisSurat}\n"
-            ."🔢 *Nomor Surat:* {$nomorResmi}\n"
-            ."📌 *Status:* Terbit (Siap Diunduh / Pengesahan Fisik)\n\n"
-            ."Silakan login ke Portal Warga SIA Sukatani untuk mengunduh PDF surat dan menghubungi Ketua RT/RW untuk tanda tangan serta cap stempel fisik.\n\n"
-            .'_Pesan otomatis dari SIA RT 01/08 Sukatani_';
+        $message = $this->buildIssuedMessage($letter);
 
         return $this->dispatch(
             phone: $phone,
@@ -60,20 +50,9 @@ class WhatsappGatewayService
 
         $letter->loadMissing('pemohon.warga');
 
-        $recipientName = $letter->pemohon?->name
-            ?? ($letter->data_surat['nama'] ?? 'Warga RT 01/08');
-
+        $recipientName = $this->resolveRecipientName($letter);
         $phone = $this->resolveRecipientPhone($letter);
-        $nomorResmi = $letter->nomor_surat ?: $letter->nomor;
-        $jenisSurat = $letter->jenisLabel();
-        $levelLabel = strtoupper($level) === 'RW' ? 'Ketua RW' : 'Ketua RT';
-
-        $message = "Halo *{$recipientName}*,\n\n"
-            ."Pengesahan fisik tingkat *{$levelLabel}* untuk surat Anda telah selesai dicatat.\n\n"
-            ."📄 *Jenis Surat:* {$jenisSurat}\n"
-            ."🔢 *Nomor Surat:* {$nomorResmi}\n"
-            ."✅ *Status Saat Ini:* {$letter->statusLabel()}\n\n"
-            .'Terima kasih telah menggunakan layanan digital SIA RT 01/08 Sukatani.';
+        $message = $this->buildEndorsedMessage($letter, $level);
 
         return $this->dispatch(
             phone: $phone,
@@ -83,6 +62,59 @@ class WhatsappGatewayService
             letter: $letter,
             actor: $actor,
         );
+    }
+
+    /**
+     * Bangun tautan wa.me gratis dengan pesan konfirmasi surat otomatis (pre-filled).
+     */
+    public function buildWaMeUrl(PengajuanSurat $letter): string
+    {
+        $letter->loadMissing('pemohon.warga');
+
+        $phone = $this->normalizePhone($this->resolveRecipientPhone($letter));
+        $message = match ($letter->status) {
+            LetterStatus::SELESAI => $this->buildEndorsedMessage($letter, 'RW'),
+            LetterStatus::SELESAI_RT => $this->buildEndorsedMessage($letter, 'RT'),
+            default => $this->buildIssuedMessage($letter),
+        };
+
+        return 'https://wa.me/'.$phone.'?text='.rawurlencode($message);
+    }
+
+    public function buildIssuedMessage(PengajuanSurat $letter): string
+    {
+        $recipientName = $this->resolveRecipientName($letter);
+        $nomorResmi = $letter->nomor_surat ?: $letter->nomor;
+        $jenisSurat = $letter->jenisLabel();
+
+        return "Halo *{$recipientName}*,\n\n"
+            ."Permohonan surat Anda telah *DISETUJUI & TERBIT* oleh Ketua RT 01/08 Sukatani.\n\n"
+            ."📄 *Jenis Surat:* {$jenisSurat}\n"
+            ."🔢 *Nomor Surat:* {$nomorResmi}\n"
+            ."📌 *Status:* Terbit (Siap Diunduh / Pengesahan Fisik)\n\n"
+            ."Silakan login ke Portal Warga SIA Sukatani untuk mengunduh PDF surat dan menghubungi Ketua RT/RW untuk tanda tangan serta cap stempel fisik.\n\n"
+            .'_Pesan otomatis dari SIA RT 01/08 Sukatani_';
+    }
+
+    public function buildEndorsedMessage(PengajuanSurat $letter, string $level): string
+    {
+        $recipientName = $this->resolveRecipientName($letter);
+        $nomorResmi = $letter->nomor_surat ?: $letter->nomor;
+        $jenisSurat = $letter->jenisLabel();
+        $levelLabel = strtoupper($level) === 'RW' ? 'Ketua RW' : 'Ketua RT';
+
+        return "Halo *{$recipientName}*,\n\n"
+            ."Pengesahan fisik tingkat *{$levelLabel}* untuk surat Anda telah selesai dicatat.\n\n"
+            ."📄 *Jenis Surat:* {$jenisSurat}\n"
+            ."🔢 *Nomor Surat:* {$nomorResmi}\n"
+            ."✅ *Status Saat Ini:* {$letter->statusLabel()}\n\n"
+            .'Terima kasih telah menggunakan layanan digital SIA RT 01/08 Sukatani.';
+    }
+
+    private function resolveRecipientName(PengajuanSurat $letter): string
+    {
+        return $letter->pemohon?->name
+            ?? ($letter->data_surat['nama'] ?? 'Warga RT 01/08');
     }
 
     /**
