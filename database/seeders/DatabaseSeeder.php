@@ -79,7 +79,7 @@ class DatabaseSeeder extends Seeder
                 'detail_alamat' => 'Dekat Pos Ronda Utama',
                 'alamat_lengkap' => 'Jl. Melati No. 12 (Dekat Pos Ronda Utama), RT 01/08 Sukatani',
                 'status_domisili' => 'Warga Tetap (Pemilik Rumah)',
-                'no_wa' => '081299281726',
+                'no_wa' => '085697913475',
                 'pekerjaan' => 'Karyawan Swasta',
                 'status_administrasi' => 'Aktif',
             ],
