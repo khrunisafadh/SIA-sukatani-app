@@ -31,7 +31,7 @@ Route::get('/', function (Request $request) {
     $totalPengeluaran = 3750000;
     $saldoAkhir = 8750000;
 
-    if (\Illuminate\Support\Facades\Schema::hasTable('transaksi_kas')) {
+    try {
         $dbPeriods = TransaksiKas::query()
             ->distinct()
             ->orderBy('periode', 'desc')
@@ -51,10 +51,12 @@ Route::get('/', function (Request $request) {
             ->get();
 
         if ($allInPeriod->isNotEmpty()) {
-            $totalPemasukan = (int) TransaksiKas::where('periode', $selectedPeriod)->where('jenis', 'pemasukan')->sum('nominal');
-            $totalPengeluaran = (int) TransaksiKas::where('periode', $selectedPeriod)->where('jenis', 'pengeluaran')->sum('nominal');
+            $totalPemasukan = (int) $allInPeriod->where('jenis', 'pemasukan')->sum('nominal');
+            $totalPengeluaran = (int) $allInPeriod->where('jenis', 'pengeluaran')->sum('nominal');
             $saldoAkhir = $totalPemasukan - $totalPengeluaran;
         }
+    } catch (\Throwable) {
+        // Fallback ke data default jika tabel belum dimigrasi
     }
 
     $monthlyFlow = BendaharaController::calculateMonthlyFlow($allInPeriod, $selectedPeriod);
