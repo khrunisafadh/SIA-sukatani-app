@@ -19,8 +19,13 @@ class DokumenMutasi extends Model
         'file_size',
         'file_size_label',
         'mime_type',
+        'file_data',
         'status_pemeriksaan',
         'keterangan_tambahan',
+    ];
+
+    protected $hidden = [
+        'file_data',
     ];
 
     public function permohonan(): BelongsTo
@@ -51,6 +56,26 @@ class DokumenMutasi extends Model
         $publicPath = public_path($this->file_path);
         if (file_exists($publicPath)) {
             return $publicPath;
+        }
+
+        return null;
+    }
+
+    public function readBinary(): ?string
+    {
+        $path = $this->absolutePath();
+        if ($path && file_exists($path)) {
+            $content = @file_get_contents($path);
+            if ($content !== false) {
+                return $content;
+            }
+        }
+
+        if (filled($this->file_data)) {
+            $decoded = base64_decode((string) $this->file_data, true);
+            if ($decoded !== false) {
+                return $decoded;
+            }
         }
 
         return null;

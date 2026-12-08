@@ -170,6 +170,13 @@ class PindahDatangController extends Controller
 
                 $path = $uploadedFile->store('dokumen_mutasi', 'local');
                 $size = $uploadedFile->getSize();
+                $fileData = null;
+                if ($size !== false && $size <= 5 * 1024 * 1024) {
+                    $raw = @file_get_contents($uploadedFile->getRealPath());
+                    if ($raw !== false) {
+                        $fileData = base64_encode($raw);
+                    }
+                }
 
                 DokumenMutasi::create([
                     'permohonan_mutasi_id' => $permohonan->id,
@@ -180,6 +187,7 @@ class PindahDatangController extends Controller
                     'file_size' => $size,
                     'file_size_label' => $this->formatFileSize($size),
                     'mime_type' => $uploadedFile->getClientMimeType() ?: 'application/octet-stream',
+                    'file_data' => $fileData,
                     'status_pemeriksaan' => 'belum_diperiksa',
                 ]);
             }
@@ -248,6 +256,29 @@ class PindahDatangController extends Controller
         ]);
     }
 
+    public function previewDocument(Request $request, PermohonanMutasi $permohonanMutasi, DokumenMutasi $dokumenMutasi): \Symfony\Component\HttpFoundation\Response
+    {
+        $user = $request->user();
+        abort_unless(
+            $user && ($permohonanMutasi->user_id === $user->id || $permohonanMutasi->nik_pemohon === $user->username),
+            403
+        );
+        abort_unless($dokumenMutasi->permohonan_mutasi_id === $permohonanMutasi->id, 404);
+
+        $binary = $dokumenMutasi->readBinary();
+        if ($binary === null) {
+            abort(404, 'Berkas dokumen tidak ditemukan.');
+        }
+
+        $mime = $dokumenMutasi->mime_type ?: 'application/octet-stream';
+
+        return response($binary, 200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.$dokumenMutasi->file_name.'"',
+            'Content-Length' => (string) strlen($binary),
+        ]);
+    }
+
     private function formatTrackingPayload(PermohonanMutasi $m): array
     {
         $files = $m->dokumen->map(function (DokumenMutasi $d) use ($m) {
@@ -256,7 +287,8 @@ class PindahDatangController extends Controller
                 'name' => $d->file_name,
                 'sizeLabel' => $d->file_size_label ?? $this->formatFileSize($d->file_size),
                 'kind' => strtoupper($d->jenis_dokumen) . ' • Terenkripsi',
-                'url' => route('admin.mutasi.document.preview', [$m->id, $d->id]),
+                'mime_type' => $d->mime_type,
+                'url' => route('portal.pindah-datang.document.preview', [$m->id, $d->id]),
             ];
         })->values()->all();
 

@@ -17,8 +17,37 @@ import {
     RefreshCw,
     Search,
     ShieldCheck,
+    X,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+function useRealtimeClockWib() {
+    const [nowText, setNowText] = useState(() =>
+        new Date().toLocaleTimeString('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        })
+    );
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setNowText(
+                new Date().toLocaleTimeString('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                })
+            );
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, []);
+
+    return `${nowText} WIB`;
+}
 
 const DEFAULT_REPORT = {
     jenis: 'datang',
@@ -37,13 +66,15 @@ function formatSubmittedAt(value) {
     if (Number.isNaN(date.getTime())) {
         return '16 Jun 2025, 09:30 WIB';
     }
-    return `${date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}, ${date.toLocaleTimeString(
+    return `${date.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' })}, ${date.toLocaleTimeString(
         'id-ID',
-        { hour: '2-digit', minute: '2-digit' },
+        { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' },
     )} WIB`;
 }
 
 export default function PindahDatangTracking({ permohonan = null, history = [] }) {
+    const realtimeClock = useRealtimeClockWib();
+    const [previewFile, setPreviewFile] = useState(null);
     if (!permohonan && (!history || history.length === 0)) {
         return (
             <WargaLayout>
@@ -277,6 +308,10 @@ export default function PindahDatangTracking({ permohonan = null, history = [] }
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#E8F6F4] px-3 py-2 text-[11px] font-semibold text-[#0F685D] font-mono">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0E8F84] animate-pulse" />
+                        <span>{realtimeClock}</span>
+                    </span>
                     {history && history.length > 1 && (
                         <div className="flex items-center gap-1.5 mr-2">
                             <span className="text-xs text-[#718096]">Tiket:</span>
@@ -464,15 +499,14 @@ export default function PindahDatangTracking({ permohonan = null, history = [] }
                                         </p>
                                     </div>
                                     {file.url ? (
-                                        <a
-                                            href={file.url}
-                                            target="_blank"
-                                            rel="noreferrer"
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewFile(file)}
                                             title="Buka Pratinjau Dokumen"
-                                            className="rounded-lg p-1 text-[#98A2B3] hover:bg-white hover:text-[#147A72]"
+                                            className="rounded-lg p-1 text-[#98A2B3] hover:bg-white hover:text-[#147A72] cursor-pointer"
                                         >
                                             <Eye className="h-4 w-4" />
-                                        </a>
+                                        </button>
                                     ) : (
                                         <Eye className="h-4 w-4 text-[#98A2B3]" />
                                     )}
@@ -534,6 +568,53 @@ export default function PindahDatangTracking({ permohonan = null, history = [] }
                     </div>
                 </aside>
             </div>
+
+            {/* Modal Pratinjau Dokumen Warga */}
+            {previewFile && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                    <div className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+                            <div className="min-w-0">
+                                <h3 className="truncate text-sm font-bold text-[#1A253C]">{previewFile.name}</h3>
+                                <p className="text-[11px] text-[#68748A]">{previewFile.sizeLabel} • {previewFile.kind}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <a
+                                    href={previewFile.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-[11px] font-semibold text-[#1A253C] hover:bg-slate-50"
+                                >
+                                    Buka di Tab Baru
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewFile(null)}
+                                    className="rounded-lg p-1.5 text-[#68748A] hover:bg-slate-100 hover:text-[#1A253C] cursor-pointer"
+                                    aria-label="Tutup pratinjau"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
+                        </div>
+                        <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-[#F1F5F9] p-4">
+                            {previewFile.mime_type?.includes('pdf') || previewFile.name?.toLowerCase().endsWith('.pdf') ? (
+                                <iframe
+                                    title={previewFile.name}
+                                    src={previewFile.url}
+                                    className="h-[65vh] w-full rounded-xl bg-white"
+                                />
+                            ) : (
+                                <img
+                                    src={previewFile.url}
+                                    alt={previewFile.name}
+                                    className="max-h-[68vh] rounded-xl object-contain shadow-sm"
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </WargaLayout>
     );
 }

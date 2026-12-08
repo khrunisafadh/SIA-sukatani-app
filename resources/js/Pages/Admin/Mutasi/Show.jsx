@@ -27,9 +27,38 @@ import {
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+function useRealtimeClockWib() {
+    const [nowText, setNowText] = useState(() =>
+        new Date().toLocaleTimeString('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        })
+    );
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setNowText(
+                new Date().toLocaleTimeString('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                })
+            );
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, []);
+
+    return `${nowText} WIB`;
+}
 
 export default function MutasiShow({ mutation }) {
+    const realtimeClock = useRealtimeClockWib();
     // Active Document Tab
     const [activeDocIndex, setActiveDocIndex] = useState(0);
 
@@ -216,6 +245,10 @@ export default function MutasiShow({ mutation }) {
 
                     <span className="text-xs text-[#68748A]">
                         Waktu Masuk: <span className="font-medium text-[#17233C]">{mutation.waktu_masuk}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F6F4] px-2.5 py-1 text-[11px] font-semibold text-[#0F685D] font-mono">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0E8F84] animate-pulse" />
+                        <span>{realtimeClock}</span>
                     </span>
                 </div>
 
@@ -654,20 +687,28 @@ export default function MutasiShow({ mutation }) {
                                 className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-b-xl border border-t-0 border-[#1E293B] bg-[#F1F5F9] p-4 cursor-grab active:cursor-grabbing select-none"
                             >
                                 {activeDoc ? (
-                                    <div
-                                        style={{
-                                            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100}) rotate(${rotation}deg)`,
-                                            transition: isDragging ? 'none' : 'transform 0.15s ease-out',
-                                        }}
-                                        className="max-h-[380px] max-w-full drop-shadow-md"
-                                    >
-                                        <img
+                                    activeDoc.mime_type?.includes('pdf') || activeDoc.file_name?.toLowerCase().endsWith('.pdf') ? (
+                                        <iframe
+                                            title={activeDoc.nama_dokumen}
                                             src={activeDoc.preview_url}
-                                            alt={activeDoc.nama_dokumen}
-                                            className="rounded-lg object-contain"
-                                            draggable={false}
+                                            className="h-[380px] w-full rounded-lg bg-white"
                                         />
-                                    </div>
+                                    ) : (
+                                        <div
+                                            style={{
+                                                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100}) rotate(${rotation}deg)`,
+                                                transition: isDragging ? 'none' : 'transform 0.15s ease-out',
+                                            }}
+                                            className="max-h-[380px] max-w-full drop-shadow-md"
+                                        >
+                                            <img
+                                                src={activeDoc.preview_url}
+                                                alt={activeDoc.nama_dokumen}
+                                                className="rounded-lg object-contain"
+                                                draggable={false}
+                                            />
+                                        </div>
+                                    )
                                 ) : (
                                     <div className="text-center text-xs text-[#68748A]">
                                         <FileText className="mx-auto h-8 w-8 text-[#94A3B8]" />
