@@ -9,7 +9,6 @@ import {
   Plus,
   Trash2,
   Calendar,
-  ExternalLink,
   Coins,
   ChevronDown,
   X
@@ -90,25 +89,14 @@ export default function BendaharaDashboard({
         { label: 'Manajemen Kas RT' },
       ]}
       actions={
-        <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href="/#transparansi-kas"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A253C] shadow-xs transition hover:bg-slate-50"
-          >
-            <ExternalLink className="h-3.5 w-3.5 text-[#0E8F84]" />
-            <span>Lihat di Landing Page</span>
-          </a>
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0E8F84] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0B756C] cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Catat Transaksi Kas</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0E8F84] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0B756C] cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Catat Transaksi Kas</span>
+        </button>
       }
     >
       <Head title="Kas RT (Bendahara) - SIA Sukatani" />
@@ -407,8 +395,8 @@ export default function BendaharaDashboard({
                     onChange={(e) => setData('jenis', e.target.value)}
                     className="w-full h-10 text-xs rounded-xl border border-[#CBD5E1] bg-white px-3 text-[#10264F] focus:ring-2 focus:ring-[#006B61]"
                   >
-                    <option value="pemasukan">💰 Pemasukan Kas (+)</option>
-                    <option value="pengeluaran">💸 Pengeluaran Kas (-)</option>
+                    <option value="pemasukan">Pemasukan Kas (+)</option>
+                    <option value="pengeluaran">Pengeluaran Kas (-)</option>
                   </select>
                 </div>
 
