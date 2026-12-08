@@ -252,6 +252,46 @@ export default function MutasiShow({ mutation }) {
                 </div>
             )}
 
+            {/* Tindak Lanjut Laporan Disetujui */}
+            {mutation.status === 'selesai' && (
+                <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[#BFE8D8] bg-[#E7F8F0] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#11704E] shadow-xs">
+                            <CheckCircle2 className="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3 className="text-sm font-bold text-[#0F5A45]">
+                                Laporan Disetujui &amp; Masuk ke Database Warga
+                            </h3>
+                            <p className="mt-0.5 text-xs text-[#0F5A45]/90">
+                                Data kependudukan {mutation.pemohon.nama} ({mutation.jenis_label}) telah otomatis disinkronkan ke sistem Data Warga dan Audit Trail.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Link
+                            href={mutation.warga_url || route('admin.warga.index')}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F5A45]/20 bg-white px-3.5 py-2 text-xs font-bold text-[#0F5A45] shadow-xs transition hover:bg-[#F0FDF4]"
+                        >
+                            <Users className="h-3.5 w-3.5" />
+                            <span>Lihat di Data Warga</span>
+                        </Link>
+                        {mutation.pemohon?.whatsapp_url && (
+                            <a
+                                href={mutation.pemohon.whatsapp_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#15803D]"
+                            >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                <span>Kirim Konfirmasi WA</span>
+                            </a>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {/* Two-Column Grid Layout */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pb-24">
                 {/* ================= LEFT COLUMN: Pemohon Info & Checklist (7 cols) ================= */}

@@ -7,6 +7,7 @@ use App\Models\DokumenMutasi;
 use App\Models\PermohonanMutasi;
 use App\Models\UnitRumah;
 use App\Models\Warga;
+use App\Support\AuditLogger;
 use App\Support\MutasiStatus;
 use App\Support\MutasiType;
 use Illuminate\Http\RedirectResponse;
@@ -131,7 +132,7 @@ class PindahDatangController extends Controller
                 'nama_pemohon' => $validated['nama'],
                 'nik_pemohon' => $cleanNik,
                 'no_kk' => $cleanKk,
-                'telepon' => $warga?->no_wa ?? ($warga?->telepon ?? '081234567890'),
+                'telepon' => $warga?->no_wa ?? ($warga?->telepon ?? '085697913475'),
                 'tanggal_rencana' => $validated['tanggal'],
                 'alamat_asal' => $alamatAsal,
                 'alamat_tujuan' => $alamatTujuan,
@@ -185,6 +186,12 @@ class PindahDatangController extends Controller
 
             return $permohonan;
         });
+
+        AuditLogger::record($user, 'mutasi.submitted', PermohonanMutasi::class, $mutasi->id, [
+            'subject_name' => "{$mutasi->nomor_tiket} - {$mutasi->nama_pemohon}",
+            'jenis_mutasi' => $mutasi->jenis_mutasi,
+            'description' => "Pengajuan laporan {$mutasi->jenisLabel()} dikirim oleh warga.",
+        ]);
 
         return redirect()
             ->route('portal.pindah-datang.tracking', ['ticket' => $mutasi->nomor_tiket])
