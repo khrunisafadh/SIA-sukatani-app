@@ -373,29 +373,18 @@ export default function WargaLayout({
                             <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                                 <div className="flex items-center justify-between">
                                     <span className="font-bold text-[#1A253C]">Ketua RT 01</span>
-                                    <span className="text-[#0E8F84] font-semibold">Pak Budi Santoso</span>
+                                    <span className="text-[#0E8F84] font-semibold">Pak Jayadi</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[#718096]">
                                     <Phone className="w-3.5 h-3.5 text-[#0E8F84]" />
-                                    <span>WhatsApp: 0812-3456-7890</span>
-                                </div>
-                            </div>
-
-                            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                                <div className="flex items-center justify-between">
-                                    <span className="font-bold text-[#1A253C]">Sekretaris RT</span>
-                                    <span className="text-[#0E8F84] font-semibold">Ibu Siti Aminah</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-[#718096]">
-                                    <Phone className="w-3.5 h-3.5 text-[#0E8F84]" />
-                                    <span>WhatsApp: 0812-9876-5432</span>
+                                    <span>WhatsApp: 081368617567</span>
                                 </div>
                             </div>
 
                             <div className="p-3 rounded-xl bg-[#EEF4FF] border border-[#C8DCFF] flex items-start gap-2 text-[#2F65CB]">
                                 <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
                                 <span className="text-[11px] leading-relaxed">
-                                    Kantor Sekretariat RT: Pos Ronda Blok A No. 01, Buka setiap hari kerja pukul 19.30 - 21.00 WIB.
+                                    Rumah pak RT, Gang Uni Unus
                                 </span>
                             </div>
                         </div>
