@@ -7,6 +7,8 @@ use App\Models\DokumenMutasi;
 use App\Models\PermohonanMutasi;
 use App\Models\UnitRumah;
 use App\Models\Warga;
+use App\Services\WhatsappGatewayService;
+use App\Support\AuditLogger;
 use App\Support\MutasiStatus;
 use App\Support\MutasiType;
 use App\Support\Roles;
@@ -23,6 +25,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MutasiAdminController extends Controller
 {
+    public function __construct(
+        private readonly WhatsappGatewayService $whatsapp,
+    ) {}
+
     public function index(Request $request): Response
     {
         $this->assertCanManageMutasi($request);
@@ -230,20 +236,31 @@ class MutasiAdminController extends Controller
         $actor = $request->user();
 
         DB::transaction(function () use ($permohonanMutasi, $actor) {
+            $permohonanMutasi->loadMissing('unitRumah');
+
             if ($permohonanMutasi->jenis_mutasi === MutasiType::DATANG) {
                 // 1. Tambah / Update data Warga Pemohon
                 $statusWarga = str_contains(strtolower((string) $permohonanMutasi->status_tinggal), 'milik sendiri')
                     ? 'tetap'
                     : 'kontrak';
 
+                $existingWarga = Warga::where('nik', $permohonanMutasi->nik_pemohon)->first();
+                $unitNama = $permohonanMutasi->unitRumah?->nama_unit ?? $permohonanMutasi->unit_rumah_custom ?? '-';
+                $namaJalan = $permohonanMutasi->unitRumah?->blok ?? $unitNama;
+                $nomorRumah = $permohonanMutasi->unitRumah?->nomor ?? '-';
+
                 $warga = Warga::updateOrCreate(
                     ['nik' => $permohonanMutasi->nik_pemohon],
                     [
+                        'user_id' => $existingWarga?->user_id ?? $permohonanMutasi->user_id,
                         'no_kk' => $permohonanMutasi->no_kk,
                         'nama' => $permohonanMutasi->nama_pemohon,
                         'nama_lengkap' => $permohonanMutasi->nama_pemohon,
                         'telepon' => $permohonanMutasi->telepon,
                         'no_wa' => $permohonanMutasi->telepon,
+                        'nama_jalan' => $namaJalan,
+                        'blok_rumah' => $namaJalan,
+                        'nomor_rumah' => $nomorRumah,
                         'status_warga' => $statusWarga,
                         'status_domisili' => $permohonanMutasi->status_tinggal ?? 'Warga Tetap',
                         'unit_rumah_id' => $permohonanMutasi->unit_rumah_id,
@@ -265,11 +282,19 @@ class MutasiAdminController extends Controller
                                 [
                                     'no_kk' => $permohonanMutasi->no_kk,
                                     'nama' => $pengikut['nama'],
+                                    'nama_lengkap' => $pengikut['nama'],
+                                    'nama_jalan' => $namaJalan,
+                                    'blok_rumah' => $namaJalan,
+                                    'nomor_rumah' => $nomorRumah,
                                     'status_warga' => $statusWarga,
+                                    'status_domisili' => $permohonanMutasi->status_tinggal ?? 'Warga Tetap',
                                     'unit_rumah_id' => $permohonanMutasi->unit_rumah_id,
                                     'alamat_ktp' => $permohonanMutasi->alamat_asal,
+                                    'alamat_lengkap' => $permohonanMutasi->alamat_tujuan,
                                     'is_kepala_keluarga' => false,
                                     'hubungan_keluarga' => $pengikut['hubungan'] ?? 'Anggota Keluarga',
+                                    'shdk' => $pengikut['hubungan'] ?? 'Anggota Keluarga',
+                                    'status_administrasi' => 'Aktif',
                                 ]
                             );
                         }
@@ -296,6 +321,8 @@ class MutasiAdminController extends Controller
                 if ($warga) {
                     $warga->update([
                         'status_warga' => 'pindah',
+                        'status_administrasi' => 'Nonaktif',
+                        'status_domisili' => 'Pindah Keluar',
                     ]);
 
                     // Update pengikut juga
@@ -304,10 +331,25 @@ class MutasiAdminController extends Controller
                             if (! empty($pengikut['nik'])) {
                                 Warga::where('nik', $pengikut['nik'])->update([
                                     'status_warga' => 'pindah',
+                                    'status_administrasi' => 'Nonaktif',
+                                    'status_domisili' => 'Pindah Keluar',
                                 ]);
                             }
                         }
                     }
+
+                    if ($warga->unit_rumah_id) {
+                        $remainingActive = Warga::where('unit_rumah_id', $warga->unit_rumah_id)
+                            ->where('status_warga', '!=', 'pindah')
+                            ->count();
+                        if ($remainingActive === 0) {
+                            UnitRumah::where('id', $warga->unit_rumah_id)->update([
+                                'status_hunian' => 'kosong',
+                            ]);
+                        }
+                    }
+
+                    $permohonanMutasi->warga_id = $warga->id;
                 }
             }
 
@@ -319,6 +361,28 @@ class MutasiAdminController extends Controller
                 'last_activity_at' => now(),
             ])->save();
         });
+
+        AuditLogger::record($actor, 'mutasi.approved', PermohonanMutasi::class, $permohonanMutasi->id, [
+            'subject_name' => "{$permohonanMutasi->nomor_tiket} - {$permohonanMutasi->nama_pemohon}",
+            'jenis_mutasi' => $permohonanMutasi->jenis_mutasi,
+            'nik' => $permohonanMutasi->nik_pemohon,
+            'description' => "Laporan {$permohonanMutasi->jenisLabel()} a.n. {$permohonanMutasi->nama_pemohon} disetujui dan disinkronkan ke data warga.",
+        ]);
+
+        $waMessage = "Halo *{$permohonanMutasi->nama_pemohon}*,\n\n"
+            ."Laporan *{$permohonanMutasi->jenisLabel()}* Anda (No. Tiket: *{$permohonanMutasi->nomor_tiket}*) telah *DISETUJUI* oleh Pengurus RT 01/08 Sukatani dan resmi masuk ke sistem Data Warga.\n\n"
+            ."Langkah selanjutnya:\n"
+            ."- Cek status & data warga Anda di Portal Warga SIA Sukatani.\n"
+            ."- Jika membutuhkan Surat Pengantar atau Keterangan Domisili, silakan ajukan langsung melalui menu Pengajuan Surat.\n\n"
+            .'_Pesan otomatis dari SIA RT 01/08 Sukatani_';
+
+        $this->whatsapp->dispatch(
+            phone: $permohonanMutasi->telepon ?: '085697913475',
+            message: $waMessage,
+            event: 'mutasi.disetujui',
+            recipientName: $permohonanMutasi->nama_pemohon,
+            actor: $actor,
+        );
 
         return redirect()
             ->route('admin.mutasi.show', $permohonanMutasi)
@@ -488,12 +552,16 @@ class MutasiAdminController extends Controller
      */
     private function detailPayload(PermohonanMutasi $m): array
     {
-        $telp = preg_replace('/[^0-9]/', '', (string) $m->telepon);
+        $telp = preg_replace('/[^0-9]/', '', (string) ($m->telepon ?: '085697913475'));
         if (str_starts_with($telp, '0')) {
             $telp = '62'.substr($telp, 1);
+        } elseif (! str_starts_with($telp, '62')) {
+            $telp = '62'.$telp;
         }
 
-        $waText = urlencode("Halo Bpk/Ibu {$m->nama_pemohon}, kami dari Pengurus RT 01/08 Sukatani ingin mengonfirmasi permohonan mutasi {$m->nomor_tiket}.");
+        $waText = $m->status === MutasiStatus::SELESAI
+            ? rawurlencode("Halo Bpk/Ibu {$m->nama_pemohon}, laporan {$m->jenisLabel()} Anda (No. Tiket: {$m->nomor_tiket}) telah DISETUJUI oleh Ketua RT 01/08 Sukatani dan resmi masuk ke sistem Data Warga. Silakan cek di Portal Warga atau ajukan surat pengantar jika diperlukan.")
+            : rawurlencode("Halo Bpk/Ibu {$m->nama_pemohon}, kami dari Pengurus RT 01/08 Sukatani ingin mengonfirmasi permohonan mutasi {$m->nomor_tiket}.");
         $waUrl = "https://wa.me/{$telp}?text={$waText}";
 
         $pengikut = is_array($m->rincian_pengikut) ? $m->rincian_pengikut : [];
@@ -518,6 +586,10 @@ class MutasiAdminController extends Controller
             'nomor_tiket' => $m->nomor_tiket,
             'status' => $m->status,
             'status_label' => $m->statusLabel(),
+            'warga_id' => $m->warga_id,
+            'warga_url' => $m->warga_id
+                ? route('admin.warga.show', $m->warga_id)
+                : route('admin.warga.index', ['search' => $m->nik_pemohon]),
             'waktu_masuk' => $waktuMasuk,
             'pemohon' => [
                 'nama' => $m->nama_pemohon,

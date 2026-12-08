@@ -217,6 +217,53 @@ export default function PindahDatangTracking({ permohonan = null, history = [] }
                 </div>
             </div>
 
+            {/* Tindak Lanjut Setelah Disetujui */}
+            {isSelesai && (
+                <div className="mb-5 rounded-2xl border border-[#CBD5E1] bg-white p-4 sm:p-5 shadow-sm">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E8F84]">
+                                Langkah Lanjutan
+                            </p>
+                            <h3 className="mt-0.5 font-heading text-sm font-bold text-[#1A253C]">
+                                Data Anda Sudah Resmi Terdaftar di RT 01/RW 08
+                            </h3>
+                            <p className="mt-1 text-xs text-[#68748A]">
+                                {report.jenis === 'datang'
+                                    ? 'Anda dapat langsung memeriksa profil kependudukan Anda di menu Data Warga atau mengajukan Surat Pengantar / Domisili.'
+                                    : 'Status kepindahan Anda telah resmi dicatat oleh pengurus RT. Hubungi Pak Jayadi jika membutuhkan dokumen pengantar tambahan.'}
+                            </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <Link
+                                href={route('portal.warga.index')}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#1A253C] transition hover:bg-slate-50"
+                            >
+                                <Eye className="h-3.5 w-3.5 text-[#0E8F84]" />
+                                <span>Lihat Data Warga Saya</span>
+                            </Link>
+                            <Link
+                                href={route('portal.surat.create')}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8F84] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0B756C]"
+                            >
+                                <FileText className="h-3.5 w-3.5" />
+                                <span>Ajukan Surat Pengantar</span>
+                            </Link>
+                            <a
+                                href="https://wa.me/6281368617567"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#15803D]"
+                            >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                <span>Hubungi Pak Jayadi</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F685D]">
@@ -459,12 +506,12 @@ export default function PindahDatangTracking({ permohonan = null, history = [] }
                             </div>
                             <p className="flex items-start gap-2 pt-1 text-[#68748A]">
                                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                Pos Balai Warga RT 01 (Samping Lapangan)
+                                Rumah Pak RT, Gang Uni Unus
                             </p>
                             <div className="flex items-center justify-between pt-1">
                                 <p className="inline-flex items-center gap-2">
                                     <Phone className="h-3.5 w-3.5" />
-                                    Kontak Sekretaris RT 0812-9876-5432
+                                    Ketua RT 01 (Pak Jayadi) 081368617567
                                 </p>
                                 <span className="rounded-full bg-[#E7F6EF] px-2 py-0.5 text-[10px] font-semibold text-[#11704E]">
                                     Aktif
