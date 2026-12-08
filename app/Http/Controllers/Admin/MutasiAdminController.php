@@ -395,16 +395,18 @@ class MutasiAdminController extends Controller
 
         abort_unless($dokumenMutasi->permohonan_mutasi_id === $permohonanMutasi->id, 404);
 
-        $path = $dokumenMutasi->absolutePath();
-        if (! $path || ! file_exists($path)) {
+        $binary = $dokumenMutasi->readBinary();
+        if ($binary === null) {
             abort(404, 'Berkas dokumen fisik tidak ditemukan.');
         }
 
-        $mime = $dokumenMutasi->mime_type ?: mime_content_type($path) ?: 'application/octet-stream';
-        $filename = $dokumenMutasi->file_name ?: basename($path);
+        $mime = $dokumenMutasi->mime_type ?: 'application/octet-stream';
+        $filename = $dokumenMutasi->file_name ?: 'dokumen-mutasi';
 
-        return response()->download($path, $filename, [
+        return response($binary, HttpResponse::HTTP_OK, [
             'Content-Type' => $mime,
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Content-Length' => (string) strlen($binary),
         ]);
     }
 
@@ -414,16 +416,17 @@ class MutasiAdminController extends Controller
 
         abort_unless($dokumenMutasi->permohonan_mutasi_id === $permohonanMutasi->id, 404);
 
-        $path = $dokumenMutasi->absolutePath();
-        if (! $path || ! file_exists($path)) {
+        $binary = $dokumenMutasi->readBinary();
+        if ($binary === null) {
             abort(404, 'Berkas dokumen fisik tidak ditemukan.');
         }
 
-        $mime = $dokumenMutasi->mime_type ?: mime_content_type($path) ?: 'application/octet-stream';
+        $mime = $dokumenMutasi->mime_type ?: 'application/octet-stream';
 
-        return response()->file($path, [
+        return response($binary, HttpResponse::HTTP_OK, [
             'Content-Type' => $mime,
             'Content-Disposition' => 'inline; filename="'.$dokumenMutasi->file_name.'"',
+            'Content-Length' => (string) strlen($binary),
         ]);
     }
 
@@ -577,8 +580,11 @@ class MutasiAdminController extends Controller
             ];
         }, $pengikut);
 
-        $waktuMasuk = $m->created_at
-            ? $m->created_at->timezone(config('app.timezone'))->isoFormat('D MMMM Y, HH:mm') . ' WIB • ' . $m->created_at->diffForHumans()
+        $createdAtWib = $m->created_at
+            ? $m->created_at->copy()->timezone('Asia/Jakarta')->locale('id')
+            : null;
+        $waktuMasuk = $createdAtWib
+            ? $createdAtWib->isoFormat('D MMMM Y, HH:mm') . ' WIB • ' . $createdAtWib->diffForHumans()
             : '-';
 
         return [
@@ -591,6 +597,7 @@ class MutasiAdminController extends Controller
                 ? route('admin.warga.show', $m->warga_id)
                 : route('admin.warga.index', ['search' => $m->nik_pemohon]),
             'waktu_masuk' => $waktuMasuk,
+            'created_at_iso' => $createdAtWib?->toIso8601String(),
             'pemohon' => [
                 'nama' => $m->nama_pemohon,
                 'nik' => $m->nik_pemohon,
@@ -625,6 +632,7 @@ class MutasiAdminController extends Controller
                 'nama_dokumen' => $d->nama_dokumen,
                 'file_name' => $d->file_name,
                 'file_size_label' => $d->file_size_label,
+                'mime_type' => $d->mime_type,
                 'status_pemeriksaan' => $d->status_pemeriksaan,
                 'keterangan_tambahan' => $d->keterangan_tambahan,
                 'preview_url' => route('admin.mutasi.document.preview', [$m->id, $d->id]),

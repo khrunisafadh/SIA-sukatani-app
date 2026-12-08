@@ -181,6 +181,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('portal')->name('portal.')->gr
     Route::get('pindah-datang', [PindahDatangController::class, 'create'])->name('pindah-datang.create');
     Route::post('pindah-datang', [PindahDatangController::class, 'store'])->name('pindah-datang.store');
     Route::get('pindah-datang/status', [PindahDatangController::class, 'tracking'])->name('pindah-datang.tracking');
+    Route::get('pindah-datang/{permohonanMutasi}/dokumen/{dokumenMutasi}/preview', [PindahDatangController::class, 'previewDocument'])->name('pindah-datang.document.preview');
 });
 
 /*
