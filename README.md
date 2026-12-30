@@ -1,58 +1,144 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIA Sukatani — Sistem Informasi Administrasi RT 01/RW 08
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web **Sistem Informasi Administrasi (SIA) RT 01/RW 08 Kelurahan Sukatani, Kecamatan Tapos, Kota Depok** yang dirancang untuk mendigitalisasi pengelolaan data kependudukan, pengajuan dan penerbitan surat administrasi, pelaporan warga pindah/datang, transparansi kas RT, serta pencatatan *audit trail* berbasis peran (*Role-Based Access Control / RBAC*).
 
-## About Laravel
+- **URL Produksi:** https://sia-sukatani-app.vercel.app/
+- **Repositori GitHub:** https://github.com/khrunisafadh/SIA-sukatani-app
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. **Halaman Utama (*Landing Page*) & Transparansi Kas Publik**
+   - Informasi layanan administrasi RT, alur pengajuan surat, panduan persyaratan, FAQ, dan ringkasan serta grafik arus kas RT yang tersinkronisasi *real-time* dengan modul Bendahara.
+2. **Autentikasi & Hak Akses Berbasis Peran (RBAC)**
+   - Mendukung empat peran: **Ketua RT**, **Sekretaris RT**, **Bendahara RT**, dan **Warga**.
+   - Dilengkapi *rate limiting* (maksimal 5 kali gagal login), *hash* kata sandi Bcrypt, wajib ganti kata sandi saat login pertama, dan penolakan akses lintas peran (`403 Forbidden`).
+3. **Manajemen Data Warga**
+   - Pengelolaan data warga (CRUD), pencarian, filter status hunian, penyamaran (*masking*) NIK & Nomor KK secara bawaan, serta pengecekan keunikan NIK secara langsung (`GET /admin/warga/check-nik`).
+4. **Pengajuan, Verifikasi, Pengesahan, & PDF Surat**
+   - Mendukung 6 jenis surat (Surat Keterangan Kematian, Surat Keterangan Tempat Tinggal, Surat Keterangan, Surat Pernyataan Belum Menikah, Surat Pernyataan Tidak Bekerja, dan Surat Pernyataan Tidak Mampu).
+   - Penerbitan nomor surat resmi (khusus surat keterangan) dan pembuatan dokumen PDF A4 otomatis (`LetterPdfService`), pencatatan pengesahan fisik RT/RW, serta konfirmasi WhatsApp gratis melalui tautan `wa.me` (*pre-filled message*).
+5. **Pelaporan Warga Pindah / Datang (Mutasi)**
+   - Pelaporan mandiri oleh warga beserta unggahan dokumen KTP/KK, pelacakan status *real-time* (WIB), pratinjau dokumen, verifikasi tiga *checklist* oleh pengurus, permintaan revisi, serta sinkronisasi otomatis ke data warga dan status unit rumah saat disetujui.
+6. **Manajemen Kas RT (Bendahara)**
+   - Terisolasi khusus untuk peran Bendahara (*separation of duties*), mencakup pencatatan pemasukan/pengeluaran, filter periode, grafik arus kas bulanan, dan pembaruan otomatis ke halaman publik.
+7. **Audit Trail (*Read-Only*)**
+   - Pencatatan riwayat aktivitas penting sistem khusus Ketua RT, dilengkapi penyamaran alamat IP, validasi integritas *hash* SHA-256, serta ekspor laporan CSV dan PDF.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi yang Digunakan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Lapisan | Teknologi & Versi | Keterangan |
+| :--- | :--- | :--- |
+| **Backend** | Laravel 13, PHP 8.4 | Logika bisnis, autentikasi, RBAC, migrasi, *audit logging* |
+| **Frontend** | React 18.3, Inertia.js v2, Tailwind CSS 3.4, Vite 8 | Antarmuka SPA responsif desktop & seluler |
+| **Basis Data** | TiDB Cloud Serverless (kompatibel MySQL 8.0) | Basis data relasional produksi dengan koneksi terenkripsi TLS/SSL |
+| **Hosting & Deployment** | Vercel Serverless (`vercel-php@0.8.0`) | *Continuous Deployment* otomatis dari cabang `main` |
+| **Layanan Pendukung** | DomPDF (`LetterPdfService`), WhatsApp (`wa.me` / siap Fonnte) | Pembuatan dokumen surat PDF A4 dan konfirmasi layanan |
+| **Pengujian** | PHPUnit 12 | *Feature Testing* dan *Black Box Testing* (147 *test* lulus) |
+| **Desain UI/UX** | Figma | Perancangan *wireframe* dan *mockup* antarmuka |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Cara Instalasi dan Menjalankan Secara Lokal
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Prasyarat
+- PHP `>= 8.3` (disarankan PHP `8.4` / Laravel Herd)
+- Composer `>= 2.x`
+- Node.js `>= 20.x` dan NPM
+- MySQL / TiDB Cloud Serverless (atau SQLite untuk pengujian cepat)
 
-```bash
-composer require laravel/boost --dev
+### Langkah Instalasi
 
-php artisan boost:install
+1. **Kloning repositori:**
+   ```bash
+   git clone https://github.com/khrunisafadh/SIA-sukatani-app.git
+   cd SIA-sukatani-app
+   ```
+
+2. **Pasang dependensi backend dan frontend:**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Salin berkas contoh variabel lingkungan dan buat kunci aplikasi:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Konfigurasi basis data** pada berkas `.env` (lihat bagian contoh variabel lingkungan di bawah), lalu jalankan migrasi dan pengisian data awal (*seeder*):
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Kompilasi aset frontend dan jalankan server lokal:**
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Akses aplikasi melalui peramban pada `http://127.0.0.1:8000`.
+
+---
+
+## Contoh Variabel Lingkungan (`.env.example`)
+
+> **Keamanan:** Berkas `.env` dan kredensial/API key **tidak pernah diunggah** ke repositori (dikecualikan melalui `.gitignore`). Gunakan `.env.example` sebagai acuan konfigurasi lokal maupun *Environment Variables* pada Vercel.
+
+```dotenv
+APP_NAME="SIA Sukatani"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+# Basis Data (MySQL lokal atau TiDB Cloud Serverless)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sukatani_app
+DB_USERNAME=root
+DB_PASSWORD=
+# Aktifkan baris berikut jika menggunakan TiDB Cloud Serverless (wajib TLS/SSL):
+# MYSQL_ATTR_SSL_CA=true
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+
+# Notifikasi WhatsApp (default: mode simulasi + tautan gratis wa.me)
+WHATSAPP_NOTIFICATIONS_ENABLED=true
+WHATSAPP_DRIVER=dummy
+WHATSAPP_API_TOKEN=
+WHATSAPP_API_ENDPOINT=https://api.fonnte.com/send
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Pengujian Otomatis & Black Box
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pengujian menggunakan basis data terisolasi SQLite `:memory:` (`phpunit.xml`) sehingga aman dijalankan tanpa memengaruhi data produksi:
 
-## Code of Conduct
+```bash
+# Menjalankan 32 skenario Black Box sesuai laporan (BB-01 s.d. BB-32)
+php artisan test tests/Feature/BlackBoxPdfScenarioTest.php
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Menjalankan seluruh rangkaian pengujian (147 test)
+php artisan test
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Anggota Tim (Kelompok 6)
 
-## License
+Proyek Capstone — Program Studi S1 Sistem Informasi, Fakultas Ilmu Komputer, **Universitas Pembangunan Nasional Veteran Jakarta** (2026).  
+**Dosen Pengampu:** Ade Hikma Tiana, S.Kom., M.Kom.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Nama | NIM | Peran | Kontribusi Utama |
+| :--- | :--- | :--- | :--- |
+| **Khoirunnisa Fadilah** | 2310512061 | Project Coordinator & Full-Stack Developer | Pengelolaan repositori & integrasi sistem, *Landing Page*, RBAC, Modul Data Warga, Portal Warga, Modul Kas Bendahara, dan *deployment* (Vercel & TiDB Cloud) |
+| **Aliya Zafira** | 2310512077 | System Analyst & Module Developer | Modul Pengajuan & Pengelolaan Surat, PDF Surat, Kelola Akun & Peran, serta penyusunan WBS, jadwal, dan PRD |
+| **Ghita Cahya Ramadhanti** | 2310512078 | System Analyst & Module Developer | Modul Pelaporan & Verifikasi Pindah/Datang, Audit Trail, serta rancangan arsitektur sistem, ERD, dan Baseline Project |
